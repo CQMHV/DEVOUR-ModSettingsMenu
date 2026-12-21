@@ -424,5 +424,55 @@ using (SettingsMenu.Register("one", title, Configure))
     Check(scene.back.onClick == oldBack && !Screen() && Container().childCount == 3, "unload");
 }
 host.Tick();
+var visits = new List<TestPage>();
+int customResets = 0;
+using (SettingsMenu.Register("custom", title, builder => builder.AddCustomPage(label, () =>
+{
+    var visit = new TestPage();
+    visits.Add(visit);
+    return visit;
+}, () => customResets++)))
+{
+    host.Tick();
+    Click(Entry());
+    Link(0);
+    Check(visits.Count == 0, "lazy page");
+    SettingsMenu.Mods.Single().Reset();
+    Check(customResets == 1 && visits.Count == 0, "reset without opening");
+    Link(0);
+    var visit = visits.Single();
+    Check(visit.Ticks > 0 && visit.Button.gameObject.activeInHierarchy, "custom open and tick");
+    Click(visit.Button);
+    Check(visit.Clicks == 1, "custom native button");
+    Back();
+    visit.Button.onClick.Invoke();
+    Check(visit.Closed == 1 && visit.Clicks == 1 && Content().childCount == 1, "close guards stale actions");
+    Link(0);
+    Check(visits.Count == 2, "fresh instance on revisit");
+    manager.currentLanguageID = manager.currentLanguageID == 0 ? 2 : 0;
+    LocalizationApi.Poll();
+    host.Tick();
+    Check(visits.Count == 3 && visits[1].Closed == 1 && visits[2].Ticks > 0, "language rebuild");
+    visits[2].Return();
+    host.Tick();
+    Check(visits[2].Closed == 1 && Content().childCount == 1, "custom back route");
+    Link(0);
+}
+host.Tick();
+Check(visits.Last().Closed == 1, "unregister closes page");
 Check(Plugin.Errors.Count == 0, "unexpected errors");
 Console.WriteLine($"PASS: {checks} menu checks");
+
+internal sealed class TestPage : ICustomPage
+{
+    internal Button Button;
+    internal int Clicks, Ticks, Closed;
+    internal Action Return;
+    public void Open(CustomPageContext context)
+    {
+        Return = context.Back;
+        Button = context.AddButton(context.Root, "Preview", () => Clicks++);
+    }
+    public void Tick() => Ticks++;
+    public void Dispose() => Closed++;
+}

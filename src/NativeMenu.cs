@@ -22,6 +22,8 @@ internal sealed class NativeMenu(CanvasGroup options, Font font) : IDisposable
     private Text title, titleTemplate;
     private Mod mod;
     private Page page;
+    private ICustomPage custom;
+    private RectTransform customRoot;
     private readonly Stack<(Page Parent, SubpageSetting Link)> path = new();
     private Selectable pendingFocus;
     private float nextRead;
@@ -121,9 +123,28 @@ internal sealed class NativeMenu(CanvasGroup options, Font font) : IDisposable
     private void Render(object previous = null)
     {
         screen.SetActive(false);
+        ReleaseCustom();
         ClearRows();
+        bool standard = page?.Create == null;
+        title.transform.parent.gameObject.SetActive(standard);
+        scroll.gameObject.SetActive(standard);
         banner.SetActive(page == null && bannerVisible);
         title.text = page?.Title.Value ?? mod?.Title.Value ?? Label("menu.title");
+        if (!standard)
+        {
+            customRoot = Widgets.Rect(screen.transform, "Custom page");
+            var root = customRoot;
+            custom = page.Create() ?? throw new InvalidOperationException("Missing custom page.");
+            custom.Open(new CustomPageContext(root, title, Guard(Back, root), (parent, caption, action) =>
+            {
+                var button = Widgets.Button(buttonTemplate, parent, caption, font, Guard(action, root));
+                controls.Add(button);
+                return button;
+            }));
+            screen.SetActive(true);
+            pendingFocus = controls.FirstOrDefault(c => c && c.interactable && c.gameObject.activeInHierarchy) ?? back;
+            return;
+        }
         var layout = scroll.content.GetComponent<VerticalLayoutGroup>();
         layout.childAlignment = TextAnchor.UpperCenter;
         layout.childControlWidth = layout.childForceExpandWidth = page != null;
@@ -313,6 +334,20 @@ internal sealed class NativeMenu(CanvasGroup options, Font font) : IDisposable
     internal void UpdateSelection()
     {
         if (!pendingFocus && originalBack == null) return;
+        if (custom != null)
+        {
+            custom.Tick();
+            if (custom == null) return;
+        }
+        if (custom != null && !pendingFocus)
+        {
+            var current = EventSystem.current;
+            if (current && !current.alreadySelecting && (!current.currentSelectedGameObject ||
+                !current.currentSelectedGameObject.activeInHierarchy ||
+                controls.Any(c => c && c.gameObject == current.currentSelectedGameObject && !c.interactable)))
+                pendingFocus = controls.FirstOrDefault(c => c && c.interactable && c.gameObject.activeInHierarchy) ?? back;
+            else return;
+        }
         // A host can hide the current category while a guest is viewing it.
         if (path.Count > 0 && Time.unscaledTime >= nextRead && path.Any(step => !step.Link.Visible))
         {
@@ -364,11 +399,24 @@ internal sealed class NativeMenu(CanvasGroup options, Font font) : IDisposable
         }
     }
 
+    private void ReleaseCustom()
+    {
+        var old = custom;
+        custom = null;
+        var root = customRoot;
+        customRoot = null;
+        if (root) root.gameObject.SetActive(false);
+        try { old?.Dispose(); }
+        catch (Exception e) { Plugin.Report(e); }
+        if (root) Object.Destroy(root.gameObject);
+    }
+
     internal void Close()
     {
         if (originalBack == null) return;
         if (back) back.onClick = originalBack;
         originalBack = null;
+        ReleaseCustom();
         if (screen) screen.SetActive(false);
         if (banner) banner.SetActive(bannerVisible);
         if (container) container.SetActive(containerVisible);
