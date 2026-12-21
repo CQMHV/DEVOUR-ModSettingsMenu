@@ -8,7 +8,7 @@ using Object = UnityEngine.Object;
 
 namespace Devour.ModSettingsMenu;
 
-[BepInPlugin(SettingsMenu.PluginId, "DEVOUR Mod Settings Menu", "0.1.0")]
+[BepInPlugin(SettingsMenu.PluginId, "DEVOUR Mod Settings Menu", "1.0.0")]
 [BepInDependency(LocalizationApi.PluginId, BepInDependency.DependencyFlags.HardDependency)]
 [BepInProcess("DEVOUR.exe")]
 public sealed class Plugin : BasePlugin

@@ -2,7 +2,7 @@
 
 [简体中文](README.zh-CN.md) · [Changelog](CHANGELOG.md) · [Attribution](NOTICE.md)
 
-**0.1.0 development source · Windows x64 · BepInEx 6 IL2CPP**
+**1.0.0 · Windows x64 · BepInEx 6 IL2CPP**
 
 Open **Options → Mod Settings** in the main menu or during a match. Participating mods share the game's controls, fonts, back button and controller navigation. The menu is local to each player.
 
