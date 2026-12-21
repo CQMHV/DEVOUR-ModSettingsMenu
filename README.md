@@ -1,20 +1,26 @@
-# DEVOUR Mod Settings Menu
+# DEVOUR-ModSettingsMenu
 
-Windows x64 桌面版 DEVOUR 的 BepInEx 6 IL2CPP 设置菜单插件。开发版 0.1.0。依赖 DEVOUR Localization API，供多个本机模组共用，不依赖房主或其他玩家。
+[简体中文](README.zh-CN.md) · [Changelog](CHANGELOG.md) · [Attribution](NOTICE.md)
 
-## 玩家安装
+**0.1.0 development source · Windows x64 · BepInEx 6 IL2CPP**
 
-1. 退出游戏。将 `Devour.LocalizationAPI.dll`、`Devour.ModSettingsMenu.dll` 和 `Devour.ModSettingsMenu.Localization.json` 放入 `BepInEx/plugins`。再安装需要设置的模组及各自的翻译文件。每个文件只保留一份。
-2. 在主菜单打开「选项」，或在对局中按 Esc 打开「选项」。在原版视频设置下方选择「模组设置」（Mod Settings）。
-3. 选择模组和分类。拖动滑条调整数值，点击开关切换状态。点击多选项设置会切换到下一项，最后一项之后回到第一项。使用「还原」恢复单项，「还原此模组全部设置」会恢复该模组所有分类，不会改动其他模组。
-4. 有左右箭头的项目可先浏览，点击同行的「应用」才会保存，返回时放弃未应用的选择。点击「刷新」等操作按钮可执行命令，右侧会显示状态。
-5. 使用原版返回按钮或取消操作逐级返回。手柄上下选择项目，左右调整滑条，按确认键切换开关或多选项设置。菜单跟随游戏的 24 种语言和专用字体，缺失翻译时使用相应的英文文案。
+Open **Options → Mod Settings** in the main menu or during a match. Participating mods share the game's controls, fonts, back button and controller navigation. The menu is local to each player.
 
-只有注册了设置的模组才会出现在目录中。没有模组注册时，选项页保持原样。插件仅负责显示和交互，数值的保存位置由各模组决定。卸载前请先移除依赖此菜单的模组。
+## Install
 
-## 开发接入
+Install [BepInEx 6 IL2CPP for Windows x64](https://builds.bepinex.dev/projects/bepinex_be), run DEVOUR once to generate the interop assemblies and exit. Build the files below using the [build instructions](#build-and-test).
 
-引用 `Devour.ModSettingsMenu.dll` 和 `Devour.LocalizationAPI.dll`，并声明两个 BepInEx 硬依赖。示例在插件加载时注册页面，卸载时注销。配置由示例插件持有。
+1. Install [LocalizationAPI](https://github.com/CQMHV/DEVOUR-LocalizationAPI). Place `Devour.LocalizationAPI.dll`, `Devour.ModSettingsMenu.dll` and `Devour.ModSettingsMenu.Localization.json` in `BepInEx/plugins/`. Keep one copy of each.
+2. Install a mod that registers settings, such as [Enhancements](https://github.com/CQMHV/DEVOUR-Enhancements) or the development build of [VRMAvatarMod](https://github.com/CQMHV/DEVOUR-VRMAvatarMod). **The entry appears only when a mod registers a page.**
+3. Open **Options** from the main menu or press Esc and choose **Options** in a match. Look below the video settings for **Mod Settings**. Select a mod and a category.
+
+Move up or down to select a row. Use left and right to adjust a slider, or confirm to toggle or cycle a choice. A picker with arrows keeps a draft until you select **Apply**. Back discards that draft. **Reset** restores one setting. **Reset all mod settings** affects the selected mod across its pages.
+
+The menu follows all 24 game languages and uses English for missing text. Each mod saves its own values. Remove dependent mods before removing the menu.
+
+## Register a page
+
+Reference both dependency DLLs. Register on Unity's main thread and dispose the registration on unload. The example stores its values in the calling plugin's BepInEx configuration.
 
 ```csharp
 using System;
@@ -59,7 +65,7 @@ public sealed class Example : BasePlugin
 }
 ```
 
-将 `Example.Localization.json` 和示例 DLL 放在同一目录。
+Save this file as `Example.Localization.json` next to the example DLL.
 
 ```json
 {
@@ -74,26 +80,36 @@ public sealed class Example : BasePlugin
 }
 ```
 
-- 请在 Unity 主线程注册和注销。插件 ID 唯一，不区分大小写。注册时至少创建一个非空页面。页面和设置按注册顺序显示。
-- 标题、标签和单位使用 `LocalizedText`，在绘制时按当前语言解析。开关支持自定义 `on`、`off` 标签。滑条的上限和默认值必须在从最小值起算的步长网格上。
-- `AddSubpage(label, configure, visible)` 添加分类子页。可选的 visible 控制入口显示，入口隐藏时会退回上级。还原全部设置也会重置子页内可编辑的选项。
-- `AddChoice(label, choices, defaultIndex, read, write)` 提供循环单选。传入至少两个非空的 `LocalizedText` 标签。菜单复制选项列表，按顺序从 0 编号。默认索引和读取结果都必须在列表范围内。每次确认只调用一次写入回调，切换语言只重新显示当前选项。示例的默认索引 1 对应「中」。
-- `ConfigureLast(visible, editable, locked)` 为刚添加的滑条、开关或多选项设置显示和编辑条件。条件为空时默认允许。锁定时提供本地化的锁定文字，控件和还原按钮一起禁用。全部还原跳过锁定项，但会重置隐藏的可编辑项。
-- `mod.AddCustomPage(title, () => new MyPage(), reset)` 注册与普通设置页同级的自定义页面。工厂每次进入创建一个 `ICustomPage`。在 `Open(CustomPageContext context)` 中向 `context.Root` 添加界面，`context.AddButton(parent, label, click)` 复制原版按钮并接入焦点管理，`context.TitleStyle` 提供标题样式。原版返回键保持生效，也可调用 `context.Back()` 返回。页面激活后每帧调用 `Tick()`。返回、关闭选项、注销、切换语言重建或初始化失败时调用 `Dispose()`，菜单销毁根节点，页面负责释放自建相机、纹理等资源。可选的 `reset` 回调在还原全部设置时执行，无需打开页面。
-- `AddPicker(label, apply, picker)` 为动态列表提供前后浏览、确认和还原。每行使用一个独立的 `ISettingsPicker`。通过 `Display` 返回纯文本，`CanBrowse` 和 `CanApply` 分别决定箭头和确认按钮是否可用。`Step(-1)`、`Step(1)` 只修改待选项，`Apply()` 确认更改，`Reset()` 立即还原。页面返回、菜单关闭和注销时调用 `Cancel()` 放弃待选项，切换语言时保留待选项。
-- `AddAction(label, run, status, enabled)` 添加带状态和可用性判断的操作按钮。还原设置不会执行操作。包含动态选择或操作按钮的页面在显示时定期重读状态，读取回调须避免写入和耗时扫描。
-- 普通开关、滑条和多选项通过写入回调恢复默认值。操作出错时记录异常并返回选项页。取消待选项时的错误会单独记录，其他行仍会收到取消通知。
-- 菜单使用原版选项画布、返回按钮和视觉控件。入口、标题、滚动区、设置行都来自当前场景的副本，模组无需创建自己的画布或监听 Esc。
+## Choose a control
 
-## 构建和验证
+| API | Behavior |
+| --- | --- |
+| `AddPage`, `AddSubpage` | Register pages in display order. Hiding a subpage returns the player to its parent. |
+| `AddToggle`, `AddSlider` | Bind read and write callbacks. The slider maximum and default must align with steps measured from the minimum. |
+| `AddChoice` | Cycle through at least two labels. Supply a valid zero-based index. A language change redraws the current choice without writing it again. |
+| `ConfigureLast` | Control visibility and editing for the previous setting. A locked row also locks its reset button. Resetting the mod skips locked settings. |
+| `AddPicker` | Give each row an `ISettingsPicker`. `Step` changes the draft, `Apply` saves it, `Reset` acts immediately and `Cancel` discards the draft. |
+| `AddAction` | Run a command and show its status. Reset never triggers commands. Keep status callbacks cheap and free of side effects. |
 
-需要 .NET 9 SDK、.NET 6 目标包和已初始化的 DEVOUR BepInEx 目录。将 `DEVOUR-LocalizationAPI` 与本项目源码目录并排放置。请先将 PowerShell 变量 `$root` 设为游戏根目录。
+Use unique, case-insensitive plugin IDs and at least one nonempty page. Pass `LocalizedText` for titles, labels and units. The menu resolves each label when drawing it.
+
+### Custom pages
+
+Register `mod.AddCustomPage(title, () => new MyPage(), reset)`. Each visit creates a new `ICustomPage`. In `Open(CustomPageContext context)`, attach controls to `context.Root`. Use `context.AddButton(parent, label, click)` for native buttons with managed focus and `context.TitleStyle` for headings.
+
+The menu calls `Tick()` while the page is active. Use the native back button or `context.Back()`. Leaving the page, closing options, unregistering, rebuilding after a language change or failing to initialize calls `Dispose()`. Release cameras, textures and other owned resources there. The menu destroys the root. The optional reset callback works even while the page is closed.
+
+## Build and test
+
+Clone [LocalizationAPI](https://github.com/CQMHV/DEVOUR-LocalizationAPI) alongside this repository. Use the .NET 9 SDK and .NET 6 targeting pack. In PowerShell, set `$root` to the game directory containing `DEVOUR.exe` and run these commands from the repository root.
 
 ```powershell
 dotnet build src/Devour.ModSettingsMenu.csproj -c Release "-p:BepRoot=$root/BepInEx"
 dotnet run --project tests/Tests.csproj -c Release
 ```
 
-菜单 DLL 与翻译文件位于 `src/bin/Release/net6.0/`。API DLL 在对应项目的同一相对目录。无需安装 Enhancements 即可构建和运行菜单测试。
+Each project writes to its own `src/bin/Release/net6.0/` directory. Simulated scenes exercise registration, navigation, reset, language changes and custom page disposal. Check native input, rendering and IL2CPP lifecycle in DEVOUR.
 
-测试使用模拟场景和事件运行实际的注册、导航和控件代码，覆盖原版事件隔离、手柄选择、主菜单和局内切换、选项循环、待选项确认和取消、异步状态、还原、语言切换、索引校验、注销及异常恢复。渲染效果、实际输入和游戏的 IL2CPP 生命周期需要实机核对。
+## License
+
+Unofficial DEVOUR mod. See [LICENSE](LICENSE) for AGPL-3.0-only terms and [NOTICE](NOTICE.md) for attribution.
