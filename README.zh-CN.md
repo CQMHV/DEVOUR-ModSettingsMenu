@@ -4,7 +4,7 @@
 
 Windows x64 桌面版 DEVOUR 的 BepInEx 6 IL2CPP 设置菜单插件。依赖 [DEVOUR Localization API](https://github.com/CQMHV/DEVOUR-LocalizationAPI)，供多个本机模组共用，不依赖房主或其他玩家。
 
-本文介绍当前开发版。只读说明行需使用当前源码构建。公开下载链接指向已发布版本。
+本文介绍当前开发版。下文的颜色选择器和只读说明行需使用当前源码构建。公开下载链接指向已发布版本。
 
 ## 玩家安装
 
@@ -26,6 +26,10 @@ Windows x64 桌面版 DEVOUR 的 BepInEx 6 IL2CPP 设置菜单插件。依赖 [D
 6. 使用原版返回按钮或取消操作逐级返回。手柄上下选择项目，左右调整滑条，按确认键切换开关或多选项设置。菜单跟随游戏的 24 种语言和专用字体，缺失翻译时使用相应的英文文案。
 
 只有注册了设置的模组才会出现在目录中。没有模组注册时，选项页保持原样。插件仅负责显示和交互，数值的保存位置由各模组决定。卸载前请先移除依赖此菜单的模组。
+
+### 修改颜色
+
+打开颜色行，点击色板、拖动 RGB 滑条，或粘贴六位颜色值，例如 `#FF3030`。输入未完成或无效时保留上一次有效预览。「还原」在编辑器中只预览默认色。点「应用」保存，点「取消」、按原版返回或关闭选项会放弃草稿。切换语言保留草稿。
 
 ## 开发接入
 
@@ -97,6 +101,7 @@ public sealed class Example : BasePlugin
 - `mod.AddCustomPage(title, () => new MyPage(), reset)` 注册与普通设置页同级的自定义页面。工厂每次进入创建一个 `ICustomPage`。在 `Open(CustomPageContext context)` 中向 `context.Root` 添加界面，`context.AddButton(parent, label, click)` 复制原版按钮并接入焦点管理，`context.TitleStyle` 提供标题样式。原版返回键保持生效，也可调用 `context.Back()` 返回。页面激活后每帧调用 `Tick()`。返回、关闭选项、注销、切换语言重建或初始化失败时调用 `Dispose()`，菜单销毁根节点，页面负责释放自建相机、纹理等资源。可选的 `reset` 回调在还原全部设置时执行，无需打开页面。
 - `AddPicker(label, apply, picker)` 为动态列表提供前后浏览、确认和还原。每行使用一个独立的 `ISettingsPicker`。通过 `Display` 返回纯文本，`CanBrowse` 和 `CanApply` 分别决定箭头和确认按钮是否可用。`Step(-1)`、`Step(1)` 只修改待选项，`Apply()` 确认更改，`Reset()` 立即还原。页面返回、菜单关闭和注销时调用 `Cancel()` 放弃待选项，切换语言时保留待选项。
 - `AddAction(label, run, status, enabled)` 添加带状态和可用性判断的操作按钮。还原设置不会执行操作。包含动态选择或操作按钮的页面在显示时定期重读状态，读取回调须避免写入和耗时扫描。
+- `AddColor(label, defaultValue, read, write, sample)` 绑定 `Rgb` 值，红绿蓝各为 0 至 255。默认预览为 `ColorSample.Swatch`，可传入 `ColorSample.Outline | ColorSample.Marker` 同时展示描边与标记。应用和模组级还原会调用写入回调。用 `Rgb.TryParse` 解析带或不带井号的六位十六进制颜色，`ToString()` 输出大写的 `#RRGGBB`。
 - `AddReadout(label, read, visible)` 添加只读说明行，适合展示生效值。可选的 `visible` 控制显示，不占手柄焦点，也不参与还原。
 - 普通开关、滑条和多选项通过写入回调恢复默认值。操作出错时记录异常并返回选项页。取消待选项时的错误会单独记录，其他行仍会收到取消通知。
 - 菜单使用原版选项画布、返回按钮和视觉控件。入口、标题、滚动区、设置行都来自当前场景的副本，模组无需创建自己的画布或监听 Esc。
@@ -113,6 +118,8 @@ dotnet run --project tests/Tests.csproj -c Release
 菜单 DLL 与翻译文件位于 `src/bin/Release/net6.0/`。API DLL 在对应项目的同一相对目录。无需安装 Enhancements 即可构建和运行菜单测试。
 
 测试使用模拟场景和事件运行实际的注册、导航和控件代码，覆盖原版事件隔离、手柄选择、主菜单和局内切换、选项循环、待选项确认和取消、异步状态、还原、语言切换、索引校验、注销及异常恢复。渲染效果、实际输入和游戏的 IL2CPP 生命周期需要实机核对。
+
+实机检查时，粘贴有效和无效色值，在编辑中切换语言，分别尝试返回、应用和输入框仍有焦点时关闭选项。每次退出后确认键盘与手柄控制恢复。再打开其他模组的自定义页面，检查按钮和预览能否正常使用。
 
 
 ## 许可

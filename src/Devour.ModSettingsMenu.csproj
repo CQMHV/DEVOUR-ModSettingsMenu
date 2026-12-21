@@ -11,7 +11,7 @@
         <ProjectReference Include="../../DEVOUR-LocalizationAPI/src/Devour.LocalizationAPI.csproj" Private="false"/>
         <None Update="Devour.ModSettingsMenu.Localization.json" CopyToOutputDirectory="PreserveNewest"/>
         <Core Include="BepInEx.Core;BepInEx.Unity.IL2CPP;BepInEx.Unity.Common;Il2CppInterop.Runtime;Il2CppInterop.Common"/>
-        <Interop Include="Assembly-CSharp;UnityEngine.CoreModule;UnityEngine.UIModule;UnityEngine.UI;UnityEngine.TextRenderingModule;Il2Cppmscorlib;PhotonBolt;bolt;bolt.user"/>
+        <Interop Include="Assembly-CSharp;UnityEngine.CoreModule;UnityEngine.UIModule;UnityEngine.UI;UnityEngine.TextRenderingModule;Il2Cppmscorlib;PhotonBolt;bolt;bolt.user;Rewired_Core"/>
         <Reference Include="@(Core->'$(BepRoot)/core/%(Identity).dll');@(Interop->'$(BepRoot)/interop/%(Identity).dll')" Private="false"/>
     </ItemGroup>
     <Target Name="CheckInstallation" BeforeTargets="ResolveAssemblyReferences">

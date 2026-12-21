@@ -25,7 +25,7 @@ internal sealed class NativeMenu(CanvasGroup options, Font font) : IDisposable
     private Page page;
     private ICustomPage custom;
     private RectTransform customRoot;
-    private readonly Stack<(Page Parent, SubpageSetting Link)> path = new();
+    private readonly Stack<(Page Parent, Setting Link)> path = new();
     private Selectable pendingFocus;
     private float nextRead;
     private bool bannerVisible, containerVisible;
@@ -106,7 +106,7 @@ internal sealed class NativeMenu(CanvasGroup options, Font font) : IDisposable
             var previous = page;
             page = path.TryPop(out var step) ? step.Parent : null;
             previous.Cancel();
-            Render(previous);
+            Render(step.Link is ColorSetting color ? color : previous);
         }
         else if (mod != null)
         {
@@ -182,6 +182,25 @@ internal sealed class NativeMenu(CanvasGroup options, Font font) : IDisposable
                         page = link.Child;
                         Render();
                     }, ReferenceEquals(link.Child, previous));
+                }
+                else if (item is ColorSetting color)
+                {
+                    var current = color.Current;
+                    Link($"{color.Label.Value}   {current}", () =>
+                    {
+                        page.Cancel();
+                        path.Push((page, color));
+                        var draft = new ColorDraft(color);
+                        page = new Page(color.Label, Array.Empty<Setting>())
+                        {
+                            Create = () => new ColorPage(draft, sliderTemplate, font, controls)
+                        };
+                        Render();
+                    }, ReferenceEquals(color, previous));
+                    var swatch = Widgets.Rect(controls[^1].transform, "Swatch");
+                    Widgets.Left(swatch, 10, 28);
+                    swatch.sizeDelta = new Vector2(28, 18);
+                    ColorPage.Paint(swatch, current);
                 }
                 else Row(item);
             }

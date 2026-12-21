@@ -10,5 +10,6 @@
         <None Update="Fixture.json" CopyToOutputDirectory="PreserveNewest"/>
         <Compile Include="../../DEVOUR-LocalizationAPI/src/LocalizationApi.cs;../../DEVOUR-LocalizationAPI/src/ModLocalizer.cs;../../DEVOUR-LocalizationAPI/src/GameLanguage.cs"/>
         <Compile Include="../src/SettingsMenu.cs;../src/CustomPage.cs;../src/NativeMenu.cs;../src/Widgets.cs;../src/MenuHost.cs"/>
+        <Compile Include="../src/ColorValue.cs;../src/ColorPage.cs"/>
     </ItemGroup>
 </Project>

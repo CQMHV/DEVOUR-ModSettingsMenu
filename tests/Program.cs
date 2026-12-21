@@ -502,6 +502,92 @@ using (SettingsMenu.Register("limits", title, m => m.AddPage(title).AddReadout(l
     RewiredHelpers.singleton.Controller = false;
 }
 host.Tick();
+var red = new Rgb(255, 48, 48);
+Check(Rgb.TryParse(" #ff3030 ", out var pasted) && pasted == red && pasted.ToString() == "#FF3030", "paste");
+Check(Rgb.TryParse("000000", out var black) && black == default &&
+    Rgb.TryParse("#FFFFFF", out var white) && white == new Rgb(255, 255, 255), "black and white");
+foreach (string bad in new[] { null, "", "ABC", "##12345", "FF FF FF", "#ABCDEF00", "#BADHEX", "-00001", "F0000\0" })
+    Check(!Rgb.TryParse(bad, out _), "invalid hex " + bad);
+Reject<ArgumentNullException>(() => testPage.AddColor(null, red, () => red, _ => { }), "color label");
+Reject<ArgumentNullException>(() => testPage.AddColor(title, red, null, _ => { }), "color reader");
+Reject<ArgumentNullException>(() => testPage.AddColor(title, red, () => red, null), "color writer");
+Reject<ArgumentOutOfRangeException>(() => testPage.AddColor(title, red, () => red, _ => { }, 0), "no preview");
+int saves = 0;
+var saved = new Rgb(1, 2, 3);
+using (SettingsMenu.Register("colors", title, builder => builder.AddPage(label).AddSubpage(title, page =>
+    page.AddColor(label, red, () => saved, value => { saves++; saved = value; }, ColorSample.Outline | ColorSample.Marker))))
+{
+    host.Tick();
+    Click(Entry());
+    Link(0);
+    Link(0);
+    Link(0);
+    Link(0);
+    Transform Panel() => Screen().Find("Custom page/Color");
+    InputField Hex() => Panel().Find("Hex").GetComponent<InputField>();
+    Button Command(string key) => Panel().Find(SettingsMenu.Text.Get(key)).GetComponent<Button>();
+    Slider[] Channels() => Panel().Children.Where(c => c.gameObject.name == "Master Volume")
+        .Select(c => c.Find("Slider").GetComponent<Slider>()).ToArray();
+    Check(Hex().text == "#010203" && Channels().Select(s => s.Tick).SequenceEqual([1f, 2f, 3f]), "current values");
+    Click(Panel().Find("#FFFFFF").GetComponent<Button>());
+    Check(Hex().text == "#FFFFFF" && saves == 0, "palette draft");
+    var channels = Channels();
+    int volumeBefore = scene.VolumeEdits;
+    channels[0].onValueChanged.Invoke(0);
+    channels[1].onValueChanged.Invoke(16);
+    Check(Hex().text == "#0010FF" && saves == 0 && scene.VolumeEdits == volumeBefore, "slider draft");
+    var hex = Hex();
+    var map = RewiredHelpers.singleton.keyboardMap;
+    hex.text = "#ff3030";
+    hex.isFocused = true;
+    EventSystem.current.SetSelectedGameObject(hex.gameObject);
+    host.Tick();
+    Check(!map.enabled && Channels().Select(s => s.Tick).SequenceEqual([255f, 48f, 48f]) &&
+        Panel().Find("Sample/Marker").GetComponent<Image>().color == Panel().Find("Sample/Outline").GetComponent<Image>().color,
+        "input focus, values and samples");
+    hex.text = "#FF";
+    host.Tick();
+    Check(!Command("color.apply").interactable && Channels()[1].Tick == 48, "incomplete text retains preview");
+    Check(Command("color.cancel").navigation.selectOnDown != Command("color.apply"), "skip disabled apply");
+    Command("color.apply").onClick.Invoke();
+    Check(saves == 0, "invalid apply");
+    manager.currentLanguageID = manager.currentLanguageID == 0 ? 2 : 0;
+    LocalizationApi.Poll();
+    host.Tick();
+    Check(map.enabled && !hex.isFocused && Hex().text == "#FF" && !Command("color.apply").interactable &&
+        Channels()[1].Tick == 48, "translation keeps invalid text and last valid color");
+    Click(Command("menu.reset"));
+    Check(Hex().text == "#FF3030" && saves == 0, "reset previews only");
+    Check(Command("color.cancel").navigation.selectOnDown == Command("color.apply"), "restore navigation after reset");
+    Click(Command("color.cancel"));
+    channels[0].onValueChanged.Invoke(11);
+    Check(saves == 0 && At(0).gameObject.name.EndsWith("#010203"), "cancel leaves original");
+    Link(0);
+    Hex().text = "#000001";
+    Click(Command("color.apply"));
+    Check(saves == 1 && saved == new Rgb(0, 0, 1) && At(0).gameObject.name.EndsWith("#000001"), "explicit apply");
+    Link(0);
+    Hex().text = "#FFFFFF";
+    Hex().isFocused = true;
+    host.Tick();
+    Back();
+    Check(map.enabled && saves == 1, "stock back restores input and cancels");
+    Check(Content().childCount == 1 && !WholeMod(), "no mod reset below swatches");
+    Back();
+    Back();
+    Click(WholeMod().GetComponent<Button>());
+    Link(0);
+    Link(0);
+    Check(saves == 2 && saved == red && At(0).gameObject.name.EndsWith("#FF3030"), "reset all refreshes swatch");
+    Link(0);
+    map.enabled = false;
+    Hex().isFocused = true;
+    host.Tick();
+    scene.options.interactable = false;
+    host.Tick();
+    Check(!map.enabled && saves == 2, "external close preserves already disabled keyboard");
+    map.enabled = true;
+}
 Check(Plugin.Errors.Count == 0, "unexpected errors");
 Console.WriteLine($"PASS: {checks} menu checks");
 

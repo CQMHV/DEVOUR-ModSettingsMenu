@@ -78,6 +78,7 @@ namespace UnityEngine
             return go;
         }
         public T GetComponent<T>() where T : Component => Components.OfType<T>().FirstOrDefault(c => c.Alive);
+        public T AddComponent<T>() where T : Component, new() => Attach(new T());
         public void SetActive(bool value) => activeSelf = value;
     }
 
@@ -110,7 +111,9 @@ namespace UnityEngine
             (node, name) => node?.Children.FirstOrDefault(c => c.gameObject.name == name));
     }
 
-    public class RectTransform : Transform { public Vector2 anchoredPosition, anchorMin, anchorMax, sizeDelta, pivot; }
+    public class RectTransform : Transform { public Vector2 anchoredPosition, anchorMin, anchorMax, sizeDelta, pivot; public Vector3 localEulerAngles; }
+    public record struct Vector3(float x, float y, float z);
+    public record struct Color(float r, float g, float b, float a = 1);
     public record struct Vector2(float x, float y)
     {
         public static Vector2 zero => new(0, 0);
@@ -155,6 +158,7 @@ namespace UnityEngine.UI
 {
     public class Text : Behaviour
     {
+        public Color color;
         public TextAnchor alignment;
         public RectTransform rectTransform => gameObject.transform;
         public Font font;
@@ -163,6 +167,19 @@ namespace UnityEngine.UI
         public int resizeTextMinSize, resizeTextMaxSize, fontSize = 14;
     }
     public class Selectable : Behaviour { public bool interactable = true; public Navigation navigation; }
+    public class Image : Behaviour { public Color color; public bool raycastTarget; }
+    public class InputField : Selectable
+    {
+        public enum LineType { SingleLine }
+        public LineType lineType;
+        public Image targetGraphic;
+        public int characterLimit;
+        public Text textComponent;
+        public bool isFocused;
+        public string text;
+        public void SetTextWithoutNotify(string value) => text = value;
+        public void DeactivateInputField() => isFocused = false;
+    }
     public class Navigation
     {
         public enum Mode { Explicit }
@@ -218,8 +235,10 @@ internal class LocalizationManager : UnityEngine.Object
     public Font Special = new();
     public Font languageSpecificFont => currentLanguageID == 2 ? Special : null;
 }
+namespace Rewired { public class ControllerMap { public bool enabled = true; } }
 internal class RewiredHelpers : UnityEngine.Object
 {
+    public readonly Rewired.ControllerMap keyboardMap = new();
     public static readonly RewiredHelpers singleton = new();
     public bool Controller { get; set; }
     public bool IsUsingController() => Controller;

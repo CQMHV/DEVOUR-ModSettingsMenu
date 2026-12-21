@@ -4,7 +4,7 @@
 
 **Development build · Windows x64 · BepInEx 6 IL2CPP**
 
-Live readouts require the current source build. The public downloads describe the latest published release.
+The color editor and live readouts below require the current source build. The public downloads describe the latest published release.
 
 Open **Options → Mod Settings** in the main menu or during a match. Participating mods share the game's controls, fonts, back button and controller navigation. The menu is local to each player.
 
@@ -29,6 +29,10 @@ Move up or down to select a row. Use left and right to adjust a slider, or confi
 **Reset** restores one setting. To reset all editable settings for one mod, return to its category list and select **Reset all mod settings** at the bottom. Other mods keep their settings.
 
 The menu follows all 24 game languages and uses English for missing text. Each mod saves its own values. Remove dependent mods before removing the menu.
+
+### Edit a color
+
+Open a color row. Pick a swatch, move the red, green and blue sliders, or paste a six-digit value such as `#FF3030`. The preview keeps the last valid color while you type. **Reset** in the editor previews the default. **Apply** saves it. **Cancel**, **Back** and closing Options discard the draft. Changing language keeps the draft.
 
 ## Register a page
 
@@ -102,9 +106,21 @@ Save this file as `Example.Localization.json` next to the example DLL.
 | `ConfigureLast` | Control visibility and editing for the previous setting. A locked row also locks its reset button. Resetting the mod skips locked settings. |
 | `AddPicker` | Give each row an `ISettingsPicker`. `Step` changes the draft, `Apply` saves it, `Reset` acts immediately and `Cancel` discards the draft. |
 | `AddAction` | Run a command and show its status. Reset never triggers commands. Keep status callbacks cheap and free of side effects. |
+| `AddColor` | Bind an opaque sRGB color. `ColorSample` selects the preview. |
 | `AddReadout` | Show a live, non-interactive line of text with an optional visibility condition. It does not take controller focus. |
 
 Use unique, case-insensitive plugin IDs and at least one nonempty page. Pass `LocalizedText` for titles, labels and units. The menu resolves each label when drawing it.
+
+### Color and status rows
+
+```csharp
+Rgb current = new(255, 48, 48);
+page.AddColor(text["color"], current, () => current, value => current = value,
+    ColorSample.Outline | ColorSample.Marker);
+page.AddReadout(text["value"], () => current.ToString());
+```
+
+Provide the two labels in the calling mod's catalog. Use a persistent value in the write callback to save across sessions. The default preview is `ColorSample.Swatch`. Each RGB channel ranges from 0 to 255. `Rgb.TryParse` accepts six hex digits with an optional leading `#`. `ToString()` produces uppercase `#RRGGBB`. The mod-wide reset also restores registered colors.
 
 ### Custom pages
 
@@ -122,6 +138,8 @@ dotnet run --project tests/Tests.csproj -c Release
 ```
 
 Each project writes to its own `src/bin/Release/net6.0/` directory. Simulated scenes exercise registration, navigation, reset, language changes and custom page disposal. Check native input, rendering and IL2CPP lifecycle in DEVOUR.
+
+For a manual check, paste valid and malformed colors, change language during editing, use Back and Apply, and close Options while the field has focus. Check keyboard and gamepad input after each exit. Reopen another mod's custom page and verify that it still owns its buttons and preview.
 
 ## License
 

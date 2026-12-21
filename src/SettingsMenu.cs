@@ -69,7 +69,7 @@ public sealed partial class ModBuilder
     }
 }
 
-public sealed class PageBuilder
+public sealed partial class PageBuilder
 {
     private readonly LocalizedText title;
     private readonly List<Setting> items = new();
