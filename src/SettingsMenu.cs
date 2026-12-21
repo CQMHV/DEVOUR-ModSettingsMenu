@@ -190,6 +190,15 @@ internal sealed partial record Page(LocalizedText Title, IReadOnlyList<Setting> 
             if (item.Editable) item.Reset();
     }
 
+    internal void Cancel()
+    {
+        foreach (var item in Items)
+        {
+            if (item is not PickerSetting selector) continue;
+            try { selector.Picker.Cancel(); }
+            catch (Exception error) { Plugin.Report(error); }
+        }
+    }
 }
 
 internal abstract class Setting(LocalizedText label)

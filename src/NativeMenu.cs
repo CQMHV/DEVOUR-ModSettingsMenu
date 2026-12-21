@@ -1,0 +1,398 @@
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
+using Object = UnityEngine.Object;
+
+namespace Devour.ModSettingsMenu;
+
+// Borrow the game's Options screen while browsing. Its original canvas, input
+// routing, glyphs and Back button remain in charge of pause and cancellation.
+internal sealed class NativeMenu(CanvasGroup options, Font font) : IDisposable
+{
+    internal CanvasGroup Options => options;
+    private readonly int revision = SettingsMenu.Revision;
+    private readonly List<Selectable> controls = new();
+    private readonly List<Selectable> navigation = new();
+    private readonly List<Setting> shown = new();
+    private readonly List<Action> redraw = new();
+    private Button entry, back, buttonTemplate, toggleTemplate;
+    private Button.ButtonClickedEvent originalBack;
+    private GameObject container, banner, sliderTemplate, screen;
+    private ScrollRect scroll;
+    private Text title, titleTemplate;
+    private Mod mod;
+    private Page page;
+    private readonly Stack<(Page Parent, SubpageSetting Link)> path = new();
+    private Selectable pendingFocus;
+    private float nextRead;
+    private bool bannerVisible, containerVisible;
+    private static string Label(string key) => SettingsMenu.Text.Get(key);
+
+    internal void Attach(Button video, Button backButton, CanvasGroup graphics, Slider volume, Button vsync)
+    {
+        buttonTemplate = video;
+        back = backButton;
+        toggleTemplate = vsync;
+        sliderTemplate = volume.transform.parent.gameObject;
+        container = video.transform.parent.gameObject;
+        banner = options.transform.Find("Banner").gameObject;
+
+        screen = Widgets.Rect(options.transform, "Mod Settings").gameObject;
+        screen.SetActive(false);
+        screen.transform.SetSiblingIndex(back.transform.GetSiblingIndex());
+        titleTemplate = graphics.transform.Find("Header/Text").GetComponent<Text>();
+        var header = Widgets.Copy(graphics.transform.Find("Header").gameObject, screen.transform);
+        title = Widgets.Label(header.transform.Find("Text"), font);
+        Widgets.StretchWidth(title.rectTransform, 0, 0);
+        header.GetComponent<RectTransform>().sizeDelta = new Vector2(360, 50);
+
+        // Never enable any copied game setting. Keep only the native scroll shell.
+        scroll = Widgets.Copy(graphics.transform.Find("Scroll View").gameObject, screen.transform)
+            .GetComponent<ScrollRect>();
+        ClearRows();
+        entry = Widgets.Button(video, screen.transform, Label("menu.title"), font, Guard(Open));
+        entry.transform.SetParent(container.transform, false);
+        entry.transform.SetSiblingIndex(video.transform.GetSiblingIndex() + 1);
+        LayoutRebuilder.ForceRebuildLayoutImmediate(container.GetComponent<RectTransform>());
+    }
+
+    internal void UpdateLanguage(Font next)
+    {
+        font = next;
+        title.font = font ? font : titleTemplate.font;
+        var text = entry.transform.Find("Text").GetComponent<Text>();
+        text.font = font ? font : buttonTemplate.transform.Find("Text").GetComponent<Text>().font;
+        text.text = entry.gameObject.name = Label("menu.title");
+        if (originalBack == null) return;
+
+        var events = EventSystem.current;
+        int focus = events ? controls.FindIndex(c => c.gameObject == events.currentSelectedGameObject) : -1;
+        var position = scroll.verticalNormalizedPosition;
+        Render();
+        if (focus >= 0 && focus < controls.Count && controls[focus].gameObject.activeInHierarchy) pendingFocus = controls[focus];
+        scroll.verticalNormalizedPosition = position;
+    }
+
+    private Action Guard(Action callback, Transform row = null) => () =>
+    {
+        if (revision != SettingsMenu.Revision || !screen || !options || !options.interactable) return;
+        if (row is not null && (!row || !row.gameObject.activeInHierarchy)) return;
+        try { callback(); }
+        catch (Exception e)
+        {
+            Plugin.Report(e);
+            Close();
+        }
+    };
+
+    private void Open()
+    {
+        if (originalBack != null) return;
+        containerVisible = container.activeSelf;
+        bannerVisible = banner.activeSelf;
+        originalBack = back.onClick;
+        Widgets.Bind(back, Guard(Back));
+        container.SetActive(false);
+        Render();
+    }
+
+    private void Back()
+    {
+        if (page != null)
+        {
+            var previous = page;
+            page = path.TryPop(out var step) ? step.Parent : null;
+            previous.Cancel();
+            Render(previous);
+        }
+        else if (mod != null)
+        {
+            var previous = mod;
+            mod = null;
+            Render(previous);
+        }
+        else
+        {
+            Close();
+            pendingFocus = entry;
+        }
+    }
+
+    private void Render(object previous = null)
+    {
+        screen.SetActive(false);
+        ClearRows();
+        banner.SetActive(page == null && bannerVisible);
+        title.text = page?.Title.Value ?? mod?.Title.Value ?? Label("menu.title");
+        var layout = scroll.content.GetComponent<VerticalLayoutGroup>();
+        layout.childAlignment = TextAnchor.UpperCenter;
+        layout.childControlWidth = layout.childForceExpandWidth = page != null;
+        if (mod == null)
+        {
+            foreach (var item in SettingsMenu.Mods)
+                Link(item.Title.Value, () => { mod = item; Render(); }, item == previous);
+        }
+        else if (page == null)
+        {
+            foreach (var item in mod.Pages)
+                Link(item.Title.Value, () => { page = item; Render(); }, ReferenceEquals(item, previous));
+        }
+        else
+        {
+            foreach (var item in page.Items)
+            {
+                if (!item.Visible) continue;
+                shown.Add(item);
+                if (item is SubpageSetting link)
+                {
+                    Link(link.Label.Value, () =>
+                    {
+                        if (!link.Visible) return;
+                        page.Cancel();
+                        path.Push((page, link));
+                        page = link.Child;
+                        Render();
+                    }, ReferenceEquals(link.Child, previous));
+                }
+                else Row(item);
+            }
+            Link(Label("menu.resetAll"), () => { mod.Reset(); Refresh(); });
+            Refresh();
+        }
+        if (page == null) Widgets.Navigation(controls);
+        if (!pendingFocus) pendingFocus = controls.First(c => c.interactable);
+        screen.SetActive(true);
+        LayoutRebuilder.ForceRebuildLayoutImmediate(scroll.GetComponent<RectTransform>());
+        scroll.StopMovement();
+        scroll.verticalNormalizedPosition = 1;
+    }
+
+    private void Link(string label, Action click, bool focus = false)
+    {
+        var button = Widgets.Button(buttonTemplate, scroll.content, label, font, Guard(click));
+        if (page == null) button.GetComponent<RectTransform>().sizeDelta = new Vector2(225, 35);
+        controls.Add(button);
+        if (focus) pendingFocus = button;
+    }
+
+    private void Row(Setting item)
+    {
+        var label = item.Label.Value;
+        var row = Widgets.Rect(scroll.content, label);
+        row.sizeDelta = new Vector2(0, 35);
+        if (item is ActionSetting action)
+        {
+            var button = Widgets.Copy(toggleTemplate.gameObject, row).GetComponent<Button>();
+            Widgets.StretchWidth(button.GetComponent<RectTransform>(), 0, 0);
+            var caption = Widgets.Label(button.transform.Find("Text"), font);
+            caption.text = label;
+            Widgets.Left(caption.rectTransform, 10, 108);
+            var status = Widgets.Label(button.transform.Find("Value"), font);
+            Widgets.StretchWidth(status.rectTransform, 122, 10);
+            Widgets.Bind(button, Guard(() => { action.Run(); Refresh(); }, row));
+            redraw.Add(() =>
+            {
+                status.text = action.Status;
+                button.interactable = action.Enabled;
+            });
+            controls.Add(button);
+            return;
+        }
+        var reset = Widgets.Button(buttonTemplate, row, Label("menu.reset"), font,
+            Guard(() => { if (item.Editable) item.Reset(); Refresh(); }, row));
+        Widgets.Right(reset.GetComponent<RectTransform>(), 0, 84);
+        Widgets.StretchWidth(reset.transform.Find("Text").GetComponent<RectTransform>(), 3, 3);
+
+        if (item is PickerSetting selector)
+        {
+            PickerRow(row, label, selector);
+        }
+        else if (item is ButtonSetting settingButton)
+        {
+            var button = Widgets.Copy(toggleTemplate.gameObject, row).GetComponent<Button>();
+            Widgets.StretchWidth(button.GetComponent<RectTransform>(), 0, 92);
+            var caption = Widgets.Label(button.transform.Find("Text"), font);
+            caption.text = label;
+            var value = Widgets.Label(button.transform.Find("Value"), font);
+            if (item is ChoiceSetting)
+            {
+                // Reserve separate columns even for long translated values.
+                Widgets.StretchWidth(caption.rectTransform, 10, 4, end: .5f);
+                Widgets.StretchWidth(value.rectTransform, 4, 10, start: .5f);
+            }
+            else Widgets.StretchWidth(caption.rectTransform, 10, 145);
+            Widgets.Bind(button, Guard(() => { if (item.Editable) settingButton.Advance(); Refresh(); }, row));
+            redraw.Add(() => value.text = settingButton.Display());
+            controls.Add(button);
+        }
+        else if (item is SliderSetting setting)
+        {
+            // Copy the entire audio row so the slider's hover controllers point
+            // at the cloned label and fill, not at the game's master volume.
+            var root = Widgets.Copy(sliderTemplate, row);
+            Widgets.StretchWidth(root.GetComponent<RectTransform>(), 0, 148);
+            Widgets.Label(root.transform.Find("Text Container/Text"), font).text = label;
+            var value = Widgets.Label(Widgets.Copy(toggleTemplate.transform.Find("Value").gameObject, row).transform, font);
+            Widgets.Right(value.rectTransform, 96, 52);
+            var slider = root.transform.Find("Slider").GetComponent<Slider>();
+            Widgets.Bind(slider, setting.Count, tick => Guard(() => { if (item.Editable) setting.Change(tick); Refresh(); }, row)());
+            redraw.Add(() =>
+            {
+                int tick = setting.Tick;
+                slider.SetValueWithoutNotify(tick);
+                value.text = setting.Display(tick);
+            });
+            controls.Add(slider);
+        }
+        if (item.EditableWhen != null)
+        {
+            var control = controls[^1];
+            var text = reset.transform.Find("Text").GetComponent<Text>();
+            redraw.Add(() =>
+            {
+                control.interactable = reset.interactable = item.Editable;
+                text.text = item.Editable ? Label("menu.reset") : item.Locked.Value;
+            });
+        }
+        controls.Add(reset);
+    }
+
+    private void PickerRow(RectTransform row, string label, PickerSetting setting)
+    {
+        var picker = setting.Picker;
+        var caption = Widgets.Label(Widgets.Copy(toggleTemplate.transform.Find("Text").gameObject, row).transform, font);
+        Widgets.Left(caption.rectTransform, 10, 78);
+        caption.text = label;
+        var value = Widgets.Label(Widgets.Copy(toggleTemplate.transform.Find("Value").gameObject, row).transform, font);
+        value.alignment = TextAnchor.MiddleCenter;
+        Widgets.StretchWidth(value.rectTransform, 133, 224);
+
+        Button Add(string name, Action click)
+        {
+            var button = Widgets.Button(buttonTemplate, row, name, font, Guard(() => { click(); Refresh(); }, row));
+            Widgets.StretchWidth(button.transform.Find("Text").GetComponent<RectTransform>(), 2, 2);
+            controls.Add(button);
+            return button;
+        }
+        var prev = Add("<", () => { if (picker.CanBrowse) picker.Step(-1); });
+        var next = Add(">", () => { if (picker.CanBrowse) picker.Step(1); });
+        var apply = Add(setting.ApplyLabel.Value, () => { if (picker.CanApply) picker.Apply(); });
+        Widgets.Left(prev.GetComponent<RectTransform>(), 92, 36);
+        Widgets.Right(next.GetComponent<RectTransform>(), 184, 36);
+        Widgets.Right(apply.GetComponent<RectTransform>(), 92, 84);
+        redraw.Add(() =>
+        {
+            value.text = picker.Display;
+            prev.interactable = next.interactable = picker.CanBrowse;
+            apply.interactable = picker.CanApply;
+        });
+    }
+
+    private void Refresh()
+    {
+        foreach (var draw in redraw) draw();
+        // Avoid rewriting native Navigation structs on every live status poll.
+        int count = 0;
+        bool changed = false;
+        foreach (var control in controls)
+        {
+            if (!control.interactable) continue;
+            if (count == navigation.Count) { navigation.Add(control); changed = true; }
+            else if (navigation[count] != control) { navigation[count] = control; changed = true; }
+            count++;
+        }
+        if (count < navigation.Count)
+        {
+            navigation.RemoveRange(count, navigation.Count - count);
+            changed = true;
+        }
+        if (changed) Widgets.Navigation(navigation);
+        nextRead = Time.unscaledTime + .15f;
+    }
+
+    internal void UpdateSelection()
+    {
+        if (!pendingFocus && originalBack == null) return;
+        // A host can hide the current category while a guest is viewing it.
+        if (path.Count > 0 && Time.unscaledTime >= nextRead && path.Any(step => !step.Link.Visible))
+        {
+            do Back(); while (path.Any(step => !step.Link.Visible));
+        }
+        // Scans and asynchronous loads can finish without a click.
+        if (page?.Live == true && Time.unscaledTime >= nextRead)
+        {
+            if (shown.SequenceEqual(page.Items.Where(item => item.Visible))) Refresh();
+            else UpdateLanguage(font);
+        }
+        var events = EventSystem.current;
+        if (!events || events.alreadySelecting) return;
+        if (!pendingFocus)
+        {
+            var selected = events.currentSelectedGameObject;
+            if (selected && selected.activeInHierarchy)
+            {
+                int index = controls.FindIndex(c => c.gameObject == selected);
+                if (index < 0 || controls[index].interactable) return;
+                // After Apply, return to the arrows rather than jumping to Reset.
+                for (int i = index - 1; i >= 0; i--)
+                    if (controls[i].interactable) { pendingFocus = controls[i]; break; }
+            }
+        }
+        var input = RewiredHelpers.singleton;
+        if (input && input.IsUsingController())
+            events.SetSelectedGameObject((pendingFocus && pendingFocus.interactable
+                ? pendingFocus : controls.First(c => c.interactable)).gameObject);
+        else if (pendingFocus)
+            events.SetSelectedGameObject(null);
+        pendingFocus = null;
+    }
+
+    private void ClearRows()
+    {
+        pendingFocus = null;
+        shown.Clear();
+        controls.Clear();
+        navigation.Clear();
+        redraw.Clear();
+        var content = scroll.content;
+        for (int i = content.childCount - 1; i >= 0; i--)
+        {
+            var child = content.GetChild(i);
+            child.gameObject.SetActive(false);
+            child.SetParent(screen.transform, false);
+            Object.Destroy(child.gameObject);
+        }
+    }
+
+    internal void Close()
+    {
+        if (originalBack == null) return;
+        if (back) back.onClick = originalBack;
+        originalBack = null;
+        if (screen) screen.SetActive(false);
+        if (banner) banner.SetActive(bannerVisible);
+        if (container) container.SetActive(containerVisible);
+        pendingFocus = null;
+        path.Clear();
+        var closed = page;
+        page = null;
+        mod = null;
+        closed?.Cancel();
+    }
+
+    public void Dispose()
+    {
+        Close();
+        if (entry)
+        {
+            entry.gameObject.SetActive(false);
+            Object.Destroy(entry.gameObject);
+        }
+        if (screen)
+        {
+            screen.SetActive(false);
+            Object.Destroy(screen);
+        }
+        screen = null;
+    }
+}
