@@ -149,6 +149,14 @@ public sealed class PageBuilder
         items.Add(new ActionSetting(label, run, status, enabled));
     }
 
+    /// <summary>A live line of information without a focus stop or reset action.</summary>
+    public void AddReadout(LocalizedText label, Func<string> read, Func<bool> visible = null)
+    {
+        ArgumentNullException.ThrowIfNull(label);
+        ArgumentNullException.ThrowIfNull(read);
+        items.Add(new ReadoutSetting(label, read) { VisibleWhen = visible });
+    }
+
     /// <summary>Attach visibility and editing conditions to the preceding choice, toggle or slider.</summary>
     public void ConfigureLast(Func<bool> visible, Func<bool> editable, LocalizedText locked)
     {
@@ -182,7 +190,7 @@ internal sealed class Mod(string id, LocalizedText title, Page[] pages)
 internal sealed partial record Page(LocalizedText Title, IReadOnlyList<Setting> Items, Action ResetCustom = null)
 {
     internal bool Live { get; } = Items.Any(item =>
-        item is PickerSetting or ActionSetting || item.VisibleWhen != null || item.EditableWhen != null);
+        item is PickerSetting or ActionSetting or ReadoutSetting || item.VisibleWhen != null || item.EditableWhen != null);
 
     internal void Reset()
     {
@@ -230,6 +238,12 @@ internal sealed class ActionSetting(LocalizedText label, Action run, Func<string
     internal string Status => status();
     internal bool Enabled => enabled();
     internal void Run() { if (Enabled) run(); }
+    internal override void Reset() { }
+}
+
+internal sealed class ReadoutSetting(LocalizedText label, Func<string> read) : Setting(label)
+{
+    internal string Display => read();
     internal override void Reset() { }
 }
 

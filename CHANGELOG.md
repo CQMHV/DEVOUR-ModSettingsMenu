@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Show **Reset all mod settings** only on the selected mod's category list. Pages with no editable controls put controller focus on Back.
+- Add live read-only rows for information such as effective multiplayer limits.
 
 ## 1.0.0
 

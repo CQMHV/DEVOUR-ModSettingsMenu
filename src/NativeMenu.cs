@@ -208,6 +208,16 @@ internal sealed class NativeMenu(CanvasGroup options, Font font) : IDisposable
         var label = item.Label.Value;
         var row = Widgets.Rect(scroll.content, label);
         row.sizeDelta = new Vector2(0, 35);
+        if (item is ReadoutSetting info)
+        {
+            var caption = Widgets.Label(Widgets.Copy(toggleTemplate.transform.Find("Text").gameObject, row).transform, font);
+            var value = Widgets.Label(Widgets.Copy(toggleTemplate.transform.Find("Value").gameObject, row).transform, font);
+            Widgets.StretchWidth(caption.rectTransform, 15, 5, end: .32f);
+            Widgets.StretchWidth(value.rectTransform, 5, 12, start: .32f);
+            caption.text = label;
+            redraw.Add(() => value.text = info.Display);
+            return;
+        }
         if (item is ActionSetting action)
         {
             var button = Widgets.Copy(toggleTemplate.gameObject, row).GetComponent<Button>();
@@ -345,7 +355,7 @@ internal sealed class NativeMenu(CanvasGroup options, Font font) : IDisposable
         nextRead = Time.unscaledTime + .15f;
     }
 
-    // A category can have no editable controls.
+    // A category can contain only readouts or settings locked by the host.
     private Selectable FirstAvailable() => controls.FirstOrDefault(c => c.interactable) ?? back;
 
     internal void UpdateSelection()

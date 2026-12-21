@@ -4,7 +4,7 @@
 
 **Development build · Windows x64 · BepInEx 6 IL2CPP**
 
-The new reset location requires the current source build. The public downloads describe the latest published release.
+Live readouts require the current source build. The public downloads describe the latest published release.
 
 Open **Options → Mod Settings** in the main menu or during a match. Participating mods share the game's controls, fonts, back button and controller navigation. The menu is local to each player.
 
@@ -102,6 +102,7 @@ Save this file as `Example.Localization.json` next to the example DLL.
 | `ConfigureLast` | Control visibility and editing for the previous setting. A locked row also locks its reset button. Resetting the mod skips locked settings. |
 | `AddPicker` | Give each row an `ISettingsPicker`. `Step` changes the draft, `Apply` saves it, `Reset` acts immediately and `Cancel` discards the draft. |
 | `AddAction` | Run a command and show its status. Reset never triggers commands. Keep status callbacks cheap and free of side effects. |
+| `AddReadout` | Show a live, non-interactive line of text with an optional visibility condition. It does not take controller focus. |
 
 Use unique, case-insensitive plugin IDs and at least one nonempty page. Pass `LocalizedText` for titles, labels and units. The menu resolves each label when drawing it.
 

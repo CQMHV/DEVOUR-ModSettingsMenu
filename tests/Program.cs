@@ -480,6 +480,28 @@ using (SettingsMenu.Register("custom", title, builder => builder.AddCustomPage(l
 }
 host.Tick();
 Check(visits.Last().Closed == 1, "unregister closes page");
+string statusText = "20 m";
+bool showReadout = true;
+RewiredHelpers.singleton.Controller = true;
+using (SettingsMenu.Register("limits", title, m => m.AddPage(title).AddReadout(label, () => statusText, () => showReadout)))
+{
+    host.Tick();
+    Click(Entry());
+    Link(0);
+    Link(0);
+    Check(At(0).Find("Value").GetComponent<Text>().text == "20 m" &&
+        EventSystem.current.Selected == scene.back.gameObject && !WholeMod(), "readout alone focuses Back");
+    statusText = "15 m";
+    Time.unscaledTime += .2f;
+    host.Tick();
+    Check(At(0).Find("Value").GetComponent<Text>().text == "15 m", "readout updates live");
+    showReadout = false;
+    Time.unscaledTime += .2f;
+    host.Tick();
+    Check(Content().childCount == 0 && EventSystem.current.Selected == scene.back.gameObject, "empty page keeps Back available");
+    RewiredHelpers.singleton.Controller = false;
+}
+host.Tick();
 Check(Plugin.Errors.Count == 0, "unexpected errors");
 Console.WriteLine($"PASS: {checks} menu checks");
 

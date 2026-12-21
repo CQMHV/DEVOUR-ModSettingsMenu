@@ -4,7 +4,7 @@
 
 Windows x64 桌面版 DEVOUR 的 BepInEx 6 IL2CPP 设置菜单插件。依赖 [DEVOUR Localization API](https://github.com/CQMHV/DEVOUR-LocalizationAPI)，供多个本机模组共用，不依赖房主或其他玩家。
 
-本文介绍当前开发版。新的还原按钮位置需使用当前源码构建。公开下载链接指向已发布版本。
+本文介绍当前开发版。只读说明行需使用当前源码构建。公开下载链接指向已发布版本。
 
 ## 玩家安装
 
@@ -97,6 +97,7 @@ public sealed class Example : BasePlugin
 - `mod.AddCustomPage(title, () => new MyPage(), reset)` 注册与普通设置页同级的自定义页面。工厂每次进入创建一个 `ICustomPage`。在 `Open(CustomPageContext context)` 中向 `context.Root` 添加界面，`context.AddButton(parent, label, click)` 复制原版按钮并接入焦点管理，`context.TitleStyle` 提供标题样式。原版返回键保持生效，也可调用 `context.Back()` 返回。页面激活后每帧调用 `Tick()`。返回、关闭选项、注销、切换语言重建或初始化失败时调用 `Dispose()`，菜单销毁根节点，页面负责释放自建相机、纹理等资源。可选的 `reset` 回调在还原全部设置时执行，无需打开页面。
 - `AddPicker(label, apply, picker)` 为动态列表提供前后浏览、确认和还原。每行使用一个独立的 `ISettingsPicker`。通过 `Display` 返回纯文本，`CanBrowse` 和 `CanApply` 分别决定箭头和确认按钮是否可用。`Step(-1)`、`Step(1)` 只修改待选项，`Apply()` 确认更改，`Reset()` 立即还原。页面返回、菜单关闭和注销时调用 `Cancel()` 放弃待选项，切换语言时保留待选项。
 - `AddAction(label, run, status, enabled)` 添加带状态和可用性判断的操作按钮。还原设置不会执行操作。包含动态选择或操作按钮的页面在显示时定期重读状态，读取回调须避免写入和耗时扫描。
+- `AddReadout(label, read, visible)` 添加只读说明行，适合展示生效值。可选的 `visible` 控制显示，不占手柄焦点，也不参与还原。
 - 普通开关、滑条和多选项通过写入回调恢复默认值。操作出错时记录异常并返回选项页。取消待选项时的错误会单独记录，其他行仍会收到取消通知。
 - 菜单使用原版选项画布、返回按钮和视觉控件。入口、标题、滚动区、设置行都来自当前场景的副本，模组无需创建自己的画布或监听 Esc。
 
