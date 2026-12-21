@@ -8,10 +8,18 @@ Open **Options → Mod Settings** in the main menu or during a match. Participat
 
 ## Install
 
-Install [BepInEx 6 IL2CPP for Windows x64](https://builds.bepinex.dev/projects/bepinex_be), run DEVOUR once to generate the interop assemblies and exit. Build the files below using the [build instructions](#build-and-test).
+Download the Windows x64 ZIP from [GitHub Releases](https://github.com/CQMHV/DEVOUR-ModSettingsMenu/releases/latest) or [Nexus Mods](https://www.nexusmods.com/devour/mods/31). Both sites offer the same manual installation package. No compilation is required.
 
-1. Install [LocalizationAPI](https://github.com/CQMHV/DEVOUR-LocalizationAPI). Place `Devour.LocalizationAPI.dll`, `Devour.ModSettingsMenu.dll` and `Devour.ModSettingsMenu.Localization.json` in `BepInEx/plugins/`. Keep one copy of each.
-2. Install a mod that registers settings, such as [Enhancements](https://github.com/CQMHV/DEVOUR-Enhancements) or the development build of [VRMAvatarMod](https://github.com/CQMHV/DEVOUR-VRMAvatarMod). **The entry appears only when a mod registers a page.**
+Install [BepInEx 6 Unity IL2CPP for Windows x64](https://builds.bepinex.dev/projects/bepinex_be) separately. On first setup, start DEVOUR once and exit. Close the game before installing plugins.
+
+Install the following prerequisite if needed.
+
+1. Localization API ([GitHub Releases](https://github.com/CQMHV/DEVOUR-LocalizationAPI/releases/latest) or [Nexus Mods](https://www.nexusmods.com/devour/mods/30))
+
+Merge the `BepInEx` folder from each ZIP into the folder containing `DEVOUR.exe`. Install this plugin last. Keep the folder structure intact and only one copy of each plugin.
+
+1. Keep `Devour.ModSettingsMenu.Localization.json` beside `Devour.ModSettingsMenu.dll`.
+2. Install a mod that registers settings, such as [Enhancements](https://github.com/CQMHV/DEVOUR-Enhancements/releases/latest) or the development build of [VRMAvatarMod](https://github.com/CQMHV/DEVOUR-VRMAvatarMod). **The entry appears only when a mod registers a page.**
 3. Open **Options** from the main menu or press Esc and choose **Options** in a match. Look below the video settings for **Mod Settings**. Select a mod and a category.
 
 Move up or down to select a row. Use left and right to adjust a slider, or confirm to toggle or cycle a choice. A picker with arrows keeps a draft until you select **Apply**. Back discards that draft. **Reset** restores one setting. **Reset all mod settings** affects the selected mod across its pages.

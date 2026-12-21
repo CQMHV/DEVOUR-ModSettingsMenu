@@ -4,11 +4,19 @@
 
 Windows x64 桌面版 DEVOUR 的 BepInEx 6 IL2CPP 设置菜单插件。1.0.0。依赖 [DEVOUR Localization API](https://github.com/CQMHV/DEVOUR-LocalizationAPI)，供多个本机模组共用，不依赖房主或其他玩家。
 
-首次使用模组时，先安装 [Windows x64 版 BepInEx 6 IL2CPP](https://builds.bepinex.dev/projects/bepinex_be)，启动游戏一次后退出。插件文件可按下方构建说明生成。
-
 ## 玩家安装
 
-1. 退出游戏。将 `Devour.LocalizationAPI.dll`、`Devour.ModSettingsMenu.dll` 和 `Devour.ModSettingsMenu.Localization.json` 放入 `BepInEx/plugins`。再安装需要设置的模组及各自的翻译文件。每个文件只保留一份。
+从 [GitHub Releases](https://github.com/CQMHV/DEVOUR-ModSettingsMenu/releases/latest) 或 [Nexus Mods](https://www.nexusmods.com/devour/mods/31) 下载 Windows x64 压缩包。两个平台提供相同的手动安装包，无需自行编译。
+
+首次使用模组时，先安装 [Windows x64 版 BepInEx 6 IL2CPP](https://builds.bepinex.dev/projects/bepinex_be)，启动游戏一次后退出。已安装加载器的玩家请先退出游戏。
+
+如未安装以下前置模组，请先安装。
+
+1. Localization API（[GitHub Releases](https://github.com/CQMHV/DEVOUR-LocalizationAPI/releases/latest) 或 [Nexus Mods](https://www.nexusmods.com/devour/mods/30)）
+
+将每个压缩包里的 `BepInEx` 文件夹依次合并到 `DEVOUR.exe` 所在目录，最后安装本模组。保留压缩包内的目录结构，每个插件只保留一份。
+
+1. 安装提供设置页面的模组，例如 [Enhancements](https://github.com/CQMHV/DEVOUR-Enhancements/releases/latest)。请将每个模组的翻译文件与其 DLL 放在一起。
 2. 在主菜单打开「选项」，或在对局中按 Esc 打开「选项」。在原版视频设置下方选择「模组设置」（Mod Settings）。
 3. 选择模组和分类。拖动滑条调整数值，点击开关切换状态。点击多选项设置会切换到下一项，最后一项之后回到第一项。使用「还原」恢复单项，「还原此模组全部设置」会恢复该模组所有分类，不会改动其他模组。
 4. 有左右箭头的项目可先浏览，点击同行的「应用」才会保存，返回时放弃未应用的选择。点击「刷新」等操作按钮可执行命令，右侧会显示状态。
