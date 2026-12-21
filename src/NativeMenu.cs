@@ -158,6 +158,13 @@ internal sealed class NativeMenu(CanvasGroup options, Font font) : IDisposable
         {
             foreach (var item in mod.Pages)
                 Link(item.Title.Value, () => { page = item; Render(); }, ReferenceEquals(item, previous));
+            // The action affects every category. Show it only beside the
+            // categories of the selected mod, never inside one of them.
+            var selected = mod;
+            Link(Label("menu.resetAll"), () =>
+            {
+                if (page == null && mod == selected) selected.Reset();
+            });
         }
         else
         {
@@ -178,11 +185,10 @@ internal sealed class NativeMenu(CanvasGroup options, Font font) : IDisposable
                 }
                 else Row(item);
             }
-            Link(Label("menu.resetAll"), () => { mod.Reset(); Refresh(); });
             Refresh();
         }
         if (page == null) Widgets.Navigation(controls);
-        if (!pendingFocus) pendingFocus = controls.First(c => c.interactable);
+        if (!pendingFocus) pendingFocus = FirstAvailable();
         screen.SetActive(true);
         LayoutRebuilder.ForceRebuildLayoutImmediate(scroll.GetComponent<RectTransform>());
         scroll.StopMovement();
@@ -315,6 +321,7 @@ internal sealed class NativeMenu(CanvasGroup options, Font font) : IDisposable
         foreach (var draw in redraw) draw();
         // Avoid rewriting native Navigation structs on every live status poll.
         int count = 0;
+        bool wasEmpty = navigation.Count == 0;
         bool changed = false;
         foreach (var control in controls)
         {
@@ -328,9 +335,18 @@ internal sealed class NativeMenu(CanvasGroup options, Font font) : IDisposable
             navigation.RemoveRange(count, navigation.Count - count);
             changed = true;
         }
-        if (changed) Widgets.Navigation(navigation);
+        if (changed)
+        {
+            Widgets.Navigation(navigation);
+            var events = EventSystem.current;
+            if (wasEmpty && !pendingFocus && events && events.currentSelectedGameObject == back.gameObject)
+                pendingFocus = navigation[0];
+        }
         nextRead = Time.unscaledTime + .15f;
     }
+
+    // A category can have no editable controls.
+    private Selectable FirstAvailable() => controls.FirstOrDefault(c => c.interactable) ?? back;
 
     internal void UpdateSelection()
     {
@@ -377,7 +393,7 @@ internal sealed class NativeMenu(CanvasGroup options, Font font) : IDisposable
         var input = RewiredHelpers.singleton;
         if (input && input.IsUsingController())
             events.SetSelectedGameObject((pendingFocus && pendingFocus.interactable
-                ? pendingFocus : controls.First(c => c.interactable)).gameObject);
+                ? pendingFocus : FirstAvailable()).gameObject);
         else if (pendingFocus)
             events.SetSelectedGameObject(null);
         pendingFocus = null;

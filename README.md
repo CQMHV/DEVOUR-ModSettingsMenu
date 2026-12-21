@@ -2,7 +2,9 @@
 
 [简体中文](README.zh-CN.md) · [Changelog](CHANGELOG.md) · [Attribution](NOTICE.md)
 
-**1.0.0 · Windows x64 · BepInEx 6 IL2CPP**
+**Development build · Windows x64 · BepInEx 6 IL2CPP**
+
+The new reset location requires the current source build. The public downloads describe the latest published release.
 
 Open **Options → Mod Settings** in the main menu or during a match. Participating mods share the game's controls, fonts, back button and controller navigation. The menu is local to each player.
 
@@ -22,7 +24,9 @@ Merge the `BepInEx` folder from each ZIP into the folder containing `DEVOUR.exe`
 2. Install a mod that registers settings, such as [Enhancements](https://github.com/CQMHV/DEVOUR-Enhancements/releases/latest) or the development build of [VRMAvatarMod](https://github.com/CQMHV/DEVOUR-VRMAvatarMod). **The entry appears only when a mod registers a page.**
 3. Open **Options** from the main menu or press Esc and choose **Options** in a match. Look below the video settings for **Mod Settings**. Select a mod and a category.
 
-Move up or down to select a row. Use left and right to adjust a slider, or confirm to toggle or cycle a choice. A picker with arrows keeps a draft until you select **Apply**. Back discards that draft. **Reset** restores one setting. **Reset all mod settings** affects the selected mod across its pages.
+Move up or down to select a row. Use left and right to adjust a slider, or confirm to toggle or cycle a choice. A picker with arrows keeps a draft until you select **Apply**. Back discards that draft.
+
+**Reset** restores one setting. To reset all editable settings for one mod, return to its category list and select **Reset all mod settings** at the bottom. Other mods keep their settings.
 
 The menu follows all 24 game languages and uses English for missing text. Each mod saves its own values. Remove dependent mods before removing the menu.
 

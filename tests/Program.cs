@@ -128,6 +128,7 @@ Transform Banner() => Root().Find("Banner");
 Transform Screen() => Root().Find("Mod Settings");
 Transform Content() => Screen().Find("Scroll View/Viewport/Content");
 Transform At(int i) => Content().GetChild(i);
+Transform WholeMod() => Content().Children.SingleOrDefault(c => c.gameObject.name == SettingsMenu.Text.Get("menu.resetAll"));
 Button Entry() => Container().GetChild(2).GetComponent<Button>();
 string Header() => Screen().Find("Header/Text").GetComponent<Text>().text;
 void Click(Button button)
@@ -167,7 +168,10 @@ foreach (bool inGame in new[] { false, true })
     Check(EventSystem.current.Selected == At(0).gameObject, "first controller selection");
     Check(At(0).GetComponent<Button>().navigation.selectOnDown == At(1).GetComponent<Button>(), "next mod");
     Link(1);
+    Check(Content().childCount == 2 && WholeMod() == At(1), "one mod-wide reset after the category list");
+    var staleReset = WholeMod().GetComponent<Button>();
     Link(0);
+    Check(Content().childCount == 3 && !WholeMod(), "no mod-wide reset in picker category");
     int cancels = picker.Canceled, applies = picker.Applies, scans = picker.Scans, resets = picker.Resets;
     var previous = At(0).Find("<").GetComponent<Button>();
     var next = At(0).Find(">").GetComponent<Button>();
@@ -226,13 +230,18 @@ foreach (bool inGame in new[] { false, true })
     Click(At(0).GetChild(0).GetComponent<Button>());
     Check(picker.Active == 0 && picker.Pending == 0 && picker.Resets == resets + 1, "one reset");
     Click(At(0).Find(">").GetComponent<Button>());
-    Link(3);
+    staleReset.onClick.Invoke();
+    Check(picker.Pending == 1 && picker.Resets == resets + 1, "old category list cannot reset an open page");
+    Back();
+    Check(picker.Pending == 0 && picker.Resets == resets + 1, "leaving the picker cancels the draft only");
+    Click(WholeMod().GetComponent<Button>());
     Check(picker.Pending == 0 && picker.Resets == resets + 2 && picker.Scans == scans + 1,
-        "mod reset also cancels drafts and never invokes commands");
+        "mod reset includes pickers and never invokes commands");
+    Link(0);
     Click(At(0).Find(">").GetComponent<Button>());
     scene.options.interactable = false;
     host.Tick();
-    Check(picker.Canceled == cancels + 2 && picker.Pending == 0 && scene.back.onClick == original,
+    Check(picker.Canceled == cancels + 3 && picker.Pending == 0 && scene.back.onClick == original,
         "external close cancels unsaved picker");
     scene.options.interactable = true;
     host.Tick();
@@ -248,10 +257,11 @@ foreach (bool inGame in new[] { false, true })
     Back();
     Check(EventSystem.current.Selected == At(1).gameObject, "restore directory focus");
     Link(0);
-    Check(Header() == title.Value && Content().childCount == 2, "pages");
+    Check(Header() == title.Value && Content().childCount == 3 && WholeMod() == At(2) &&
+        EventSystem.current.Selected == At(0).gameObject, "category list focuses first page, reset last");
     int before = writes, choiceBefore = qualityWrites;
     Link(0);
-    Check(Header() == label.Value && !Banner().gameObject.activeSelf, "detail");
+    Check(Header() == label.Value && !Banner().gameObject.activeSelf && !WholeMod(), "detail");
     var slider = At(0).Find("Master Volume/Slider").GetComponent<Slider>();
     var reset = At(0).GetChild(0).GetComponent<Button>();
     var value = At(0).Find("Value").GetComponent<Text>();
@@ -284,6 +294,7 @@ foreach (bool inGame in new[] { false, true })
     host.Tick();
     Check(!slider.interactable && !reset.interactable && !choice.interactable && !choiceReset.interactable,
         "live lock includes resets");
+    Check(EventSystem.current.Selected == scene.back.gameObject, "all controls locked focuses Back");
     choice.onClick.Invoke();
     slider.onValueChanged.Invoke(5);
     reset.onClick.Invoke();
@@ -291,12 +302,13 @@ foreach (bool inGame in new[] { false, true })
     visible = false;
     Time.unscaledTime += .3f;
     host.Tick();
-    Check(Content().childCount == 2, "conditional row removed");
+    Check(Content().childCount == 1 && !WholeMod(), "conditional row removed");
     visible = true;
     locked = false;
     Time.unscaledTime += .3f;
     host.Tick();
-    Check(Content().childCount == 3 && At(1).Find("VSync").GetComponent<Button>().interactable,
+    Check(Content().childCount == 2 && At(1).Find("VSync").GetComponent<Button>().interactable &&
+        EventSystem.current.Selected == At(0).Find("Master Volume/Slider").gameObject,
         "conditional row restored");
     Click(At(1).Find("VSync").GetComponent<Button>());
     Back();
@@ -306,10 +318,14 @@ foreach (bool inGame in new[] { false, true })
     Check(!state.GetComponent<LocalizationTextToggle>(), "toggle owns caption");
     Click(toggle);
     Check(flag && state.text == (inGame ? "开" : "On"), "toggle");
-    Link(1);
-    Check(!flag && brightness == 1 && quality == 1 && other && state.text == (inGame ? "关" : "Off"), "mod-only reset");
+    Check(Content().childCount == 1 && !WholeMod(), "no mod-wide reset beneath toggle");
     Back();
     Check(EventSystem.current.Selected == At(1).gameObject, "category focus");
+    Click(WholeMod().GetComponent<Button>());
+    Check(!flag && brightness == 1 && quality == 1 && other, "mod-only reset");
+    Link(1);
+    Check(At(0).Find("VSync/Value").GetComponent<Text>().text == (inGame ? "关" : "Off"), "reopened page reflects reset");
+    Back();
     Back();
     Back();
     Check(scene.back.onClick == original && scene.BackClicks == 0 && Container().gameObject.activeSelf &&
@@ -400,17 +416,19 @@ using (SettingsMenu.Register("nested", title, builder =>
     Link(0);
     Link(0);
     Link(0);
-    Check(Header() == label.Value, "open child");
+    Check(Header() == label.Value && !WholeMod() && Content().childCount == 1, "open child");
     Click(At(0).Find("VSync").GetComponent<Button>());
     Back();
-    Check(Header() == title.Value && childValue, "return to parent");
-    Link(1);
+    Check(Header() == title.Value && childValue && !WholeMod(), "parent category has no mod-wide reset");
+    Back();
+    Click(WholeMod().GetComponent<Button>());
     Check(!childValue, "recursive reset");
+    Link(0);
     Link(0);
     showChild = false;
     Time.unscaledTime += .3f;
     host.Tick();
-    Check(Header() == title.Value && Content().childCount == 1, "closed hidden category");
+    Check(Header() == title.Value && Content().childCount == 0 && !WholeMod(), "closed hidden category");
     Back();
     Back();
     Back();
@@ -438,7 +456,7 @@ using (SettingsMenu.Register("custom", title, builder => builder.AddCustomPage(l
     Click(Entry());
     Link(0);
     Check(visits.Count == 0, "lazy page");
-    SettingsMenu.Mods.Single().Reset();
+    Click(WholeMod().GetComponent<Button>());
     Check(customResets == 1 && visits.Count == 0, "reset without opening");
     Link(0);
     var visit = visits.Single();
@@ -447,7 +465,8 @@ using (SettingsMenu.Register("custom", title, builder => builder.AddCustomPage(l
     Check(visit.Clicks == 1, "custom native button");
     Back();
     visit.Button.onClick.Invoke();
-    Check(visit.Closed == 1 && visit.Clicks == 1 && Content().childCount == 1, "close guards stale actions");
+    Check(visit.Closed == 1 && visit.Clicks == 1 && Content().childCount == 2 && WholeMod() == At(1),
+        "close guards stale actions");
     Link(0);
     Check(visits.Count == 2, "fresh instance on revisit");
     manager.currentLanguageID = manager.currentLanguageID == 0 ? 2 : 0;
@@ -456,7 +475,7 @@ using (SettingsMenu.Register("custom", title, builder => builder.AddCustomPage(l
     Check(visits.Count == 3 && visits[1].Closed == 1 && visits[2].Ticks > 0, "language rebuild");
     visits[2].Return();
     host.Tick();
-    Check(visits[2].Closed == 1 && Content().childCount == 1, "custom back route");
+    Check(visits[2].Closed == 1 && Content().childCount == 2 && WholeMod() == At(1), "custom back route");
     Link(0);
 }
 host.Tick();
