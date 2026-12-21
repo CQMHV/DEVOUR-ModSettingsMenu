@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 // Minimal scene graph and event doubles. Exercise the plugin's real UI code
 // without launching Unity. No rendering or Unity layout engine is emulated.
 using UnityEngine;
