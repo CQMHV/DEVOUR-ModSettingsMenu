@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <TargetFramework>net6.0</TargetFramework>
+        <LangVersion>12</LangVersion>
+        <Version>0.1.0</Version>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+        <DebugType>embedded</DebugType>
+    </PropertyGroup>
+    <ItemGroup>
+        <ProjectReference Include="../../DEVOUR-LocalizationAPI/src/Devour.LocalizationAPI.csproj" Private="false"/>
+        <None Update="Devour.ModSettingsMenu.Localization.json" CopyToOutputDirectory="PreserveNewest"/>
+        <Core Include="BepInEx.Core;BepInEx.Unity.IL2CPP;BepInEx.Unity.Common;Il2CppInterop.Runtime;Il2CppInterop.Common"/>
+        <Interop Include="Assembly-CSharp;UnityEngine.CoreModule;UnityEngine.UIModule;UnityEngine.UI;UnityEngine.TextRenderingModule;Il2Cppmscorlib;PhotonBolt;bolt;bolt.user"/>
+        <Reference Include="@(Core->'$(BepRoot)/core/%(Identity).dll');@(Interop->'$(BepRoot)/interop/%(Identity).dll')" Private="false"/>
+    </ItemGroup>
+    <Target Name="CheckInstallation" BeforeTargets="ResolveAssemblyReferences">
+        <Error Condition="!Exists('$(BepRoot)/interop/Assembly-CSharp.dll')" Text="Set BepRoot to DEVOUR's initialized BepInEx folder."/>
+    </Target>
+</Project>

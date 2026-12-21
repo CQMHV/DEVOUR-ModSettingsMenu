@@ -1,0 +1,28 @@
+{
+    "english": {
+        "one": "One",
+        "two": "Two",
+        "light": "Light",
+        "brightness": "Brightness",
+        "quality": "Quality",
+        "low": "Low",
+        "medium": "Medium",
+        "high": "High",
+        "effects": "Effects",
+        "blur": "Blur",
+        "unit": "x"
+    },
+    "chinese": {
+        "one": "一",
+        "two": "二",
+        "light": "光照",
+        "brightness": "亮度",
+        "quality": "质量",
+        "low": "低",
+        "medium": "中",
+        "high": "高",
+        "effects": "画面效果",
+        "blur": "模糊",
+        "unit": "x"
+    }
+}

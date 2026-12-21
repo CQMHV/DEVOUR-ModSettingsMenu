@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <TargetFramework>net9.0</TargetFramework>
+        <OutputType>Exe</OutputType>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    </PropertyGroup>
+    <ItemGroup>
+        <None Include="../src/Devour.ModSettingsMenu.Localization.json" Link="Devour.ModSettingsMenu.Localization.json" CopyToOutputDirectory="PreserveNewest"/>
+        <None Update="Fixture.json" CopyToOutputDirectory="PreserveNewest"/>
+        <Compile Include="../../DEVOUR-LocalizationAPI/src/LocalizationApi.cs;../../DEVOUR-LocalizationAPI/src/ModLocalizer.cs;../../DEVOUR-LocalizationAPI/src/GameLanguage.cs"/>
+        <Compile Include="../src/SettingsMenu.cs"/>
+    </ItemGroup>
+</Project>

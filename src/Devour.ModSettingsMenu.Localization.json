@@ -1,0 +1,170 @@
+{
+    "english": {
+        "menu.title": "Mod Settings",
+        "menu.reset": "Reset",
+        "menu.resetAll": "Reset all mod settings",
+        "toggle.on": "On",
+        "toggle.off": "Off"
+    },
+    "japanese": {
+        "menu.title": "MOD 設定",
+        "menu.reset": "リセット",
+        "menu.resetAll": "この MOD の全設定をリセット",
+        "toggle.on": "オン",
+        "toggle.off": "オフ"
+    },
+    "chinese": {
+        "menu.title": "模组设置",
+        "menu.reset": "还原",
+        "menu.resetAll": "还原此模组全部设置",
+        "toggle.on": "开",
+        "toggle.off": "关"
+    },
+    "russian": {
+        "menu.title": "Настройки модов",
+        "menu.reset": "Сброс",
+        "menu.resetAll": "Сбросить все настройки мода",
+        "toggle.on": "Вкл.",
+        "toggle.off": "Выкл."
+    },
+    "polish": {
+        "menu.title": "Ustawienia modów",
+        "menu.reset": "Resetuj",
+        "menu.resetAll": "Przywróć wszystkie ustawienia moda",
+        "toggle.on": "Wł.",
+        "toggle.off": "Wył."
+    },
+    "german": {
+        "menu.title": "Mod-Einstellungen",
+        "menu.reset": "Zurücksetzen",
+        "menu.resetAll": "Alle Mod-Einstellungen zurücksetzen",
+        "toggle.on": "Ein",
+        "toggle.off": "Aus"
+    },
+    "spanish-sp": {
+        "menu.title": "Ajustes de mods",
+        "menu.reset": "Restablecer",
+        "menu.resetAll": "Restablecer todos los ajustes del mod",
+        "toggle.on": "Sí",
+        "toggle.off": "No"
+    },
+    "french": {
+        "menu.title": "Options des mods",
+        "menu.reset": "Réinitialiser",
+        "menu.resetAll": "Réinitialiser toutes les options du mod",
+        "toggle.on": "Oui",
+        "toggle.off": "Non"
+    },
+    "italian": {
+        "menu.title": "Impostazioni mod",
+        "menu.reset": "Ripristina",
+        "menu.resetAll": "Ripristina tutte le impostazioni della mod",
+        "toggle.on": "Sì",
+        "toggle.off": "No"
+    },
+    "korean": {
+        "menu.title": "모드 설정",
+        "menu.reset": "초기화",
+        "menu.resetAll": "이 모드의 모든 설정 초기화",
+        "toggle.on": "켜짐",
+        "toggle.off": "꺼짐"
+    },
+    "turkish": {
+        "menu.title": "Mod ayarları",
+        "menu.reset": "Sıfırla",
+        "menu.resetAll": "Tüm mod ayarlarını sıfırla",
+        "toggle.on": "Açık",
+        "toggle.off": "Kapalı"
+    },
+    "spanish-la": {
+        "menu.title": "Configuración de mods",
+        "menu.reset": "Restablecer",
+        "menu.resetAll": "Restablecer toda la configuración del mod",
+        "toggle.on": "Sí",
+        "toggle.off": "No"
+    },
+    "portuguese": {
+        "menu.title": "Opções dos mods",
+        "menu.reset": "Repor",
+        "menu.resetAll": "Repor todas as opções do mod",
+        "toggle.on": "Sim",
+        "toggle.off": "Não"
+    },
+    "thai": {
+        "menu.title": "ตั้งค่าม็อด",
+        "menu.reset": "รีเซ็ต",
+        "menu.resetAll": "รีเซ็ตการตั้งค่าทั้งหมดของม็อดนี้",
+        "toggle.on": "เปิด",
+        "toggle.off": "ปิด"
+    },
+    "czech": {
+        "menu.title": "Nastavení modů",
+        "menu.reset": "Obnovit",
+        "menu.resetAll": "Obnovit všechna nastavení modu",
+        "toggle.on": "Zap.",
+        "toggle.off": "Vyp."
+    },
+    "hungary": {
+        "menu.title": "Modbeállítások",
+        "menu.reset": "Alaphelyzet",
+        "menu.resetAll": "A mod összes beállításának visszaállítása",
+        "toggle.on": "Be",
+        "toggle.off": "Ki"
+    },
+    "Romanian": {
+        "menu.title": "Setări moduri",
+        "menu.reset": "Resetează",
+        "menu.resetAll": "Resetează toate setările modului",
+        "toggle.on": "Pornit",
+        "toggle.off": "Oprit"
+    },
+    "slovak": {
+        "menu.title": "Nastavenia modov",
+        "menu.reset": "Obnoviť",
+        "menu.resetAll": "Obnoviť všetky nastavenia modu",
+        "toggle.on": "Zap.",
+        "toggle.off": "Vyp."
+    },
+    "dutch": {
+        "menu.title": "Modinstellingen",
+        "menu.reset": "Herstellen",
+        "menu.resetAll": "Alle instellingen van deze mod herstellen",
+        "toggle.on": "Aan",
+        "toggle.off": "Uit"
+    },
+    "norwegian": {
+        "menu.title": "Moddinnstillinger",
+        "menu.reset": "Tilbakestill",
+        "menu.resetAll": "Tilbakestill alle innstillinger for modden",
+        "toggle.on": "På",
+        "toggle.off": "Av"
+    },
+    "portuguese-br": {
+        "menu.title": "Configurações dos mods",
+        "menu.reset": "Redefinir",
+        "menu.resetAll": "Redefinir todas as configurações do mod",
+        "toggle.on": "Sim",
+        "toggle.off": "Não"
+    },
+    "indonesian": {
+        "menu.title": "Pengaturan Mod",
+        "menu.reset": "Atur ulang",
+        "menu.resetAll": "Atur ulang semua pengaturan mod",
+        "toggle.on": "Aktif",
+        "toggle.off": "Nonaktif"
+    },
+    "finnish": {
+        "menu.title": "Modiasetukset",
+        "menu.reset": "Palauta",
+        "menu.resetAll": "Palauta kaikki modin asetukset",
+        "toggle.on": "Päällä",
+        "toggle.off": "Pois"
+    },
+    "ukrainian": {
+        "menu.title": "Налаштування модів",
+        "menu.reset": "Скинути",
+        "menu.resetAll": "Скинути всі налаштування мода",
+        "toggle.on": "Увімк.",
+        "toggle.off": "Вимк."
+    }
+}
