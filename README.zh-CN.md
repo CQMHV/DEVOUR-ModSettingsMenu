@@ -4,7 +4,7 @@
 
 Windows x64 桌面版 DEVOUR 的 BepInEx 6 IL2CPP 设置菜单插件。依赖 [DEVOUR Localization API](https://github.com/CQMHV/DEVOUR-LocalizationAPI)，供多个本机模组共用，不依赖房主或其他玩家。
 
-本文介绍当前开发版。下文的颜色选择器和只读说明行需使用当前源码构建。公开下载链接指向已发布版本。
+**1.1.0** 新增颜色选择器和实时只读信息行。
 
 ## 玩家安装
 

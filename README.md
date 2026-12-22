@@ -2,9 +2,9 @@
 
 [简体中文](README.zh-CN.md) · [Changelog](CHANGELOG.md) · [Attribution](NOTICE.md)
 
-**Development build · Windows x64 · BepInEx 6 IL2CPP**
+**1.1.0 · Windows x64 · BepInEx 6 IL2CPP**
 
-The color editor and live readouts below require the current source build. The public downloads describe the latest published release.
+New in 1.1.0 — a color picker and live read-only rows.
 
 Open **Options → Mod Settings** in the main menu or during a match. Participating mods share the game's controls, fonts, back button and controller navigation. The menu is local to each player.
 
@@ -21,7 +21,7 @@ Install the following prerequisite if needed.
 Merge the `BepInEx` folder from each ZIP into the folder containing `DEVOUR.exe`. Install this plugin last. Keep the folder structure intact and only one copy of each plugin.
 
 1. Keep `Devour.ModSettingsMenu.Localization.json` beside `Devour.ModSettingsMenu.dll`.
-2. Install a mod that registers settings, such as [Enhancements](https://github.com/CQMHV/DEVOUR-Enhancements/releases/latest) or the development build of [VRMAvatarMod](https://github.com/CQMHV/DEVOUR-VRMAvatarMod). **The entry appears only when a mod registers a page.**
+2. Install a mod that registers settings, such as [Enhancements](https://github.com/CQMHV/DEVOUR-Enhancements/releases/latest) or [VRMAvatarMod](https://github.com/CQMHV/DEVOUR-VRMAvatarMod). **The entry appears only when a mod registers a page.**
 3. Open **Options** from the main menu or press Esc and choose **Options** in a match. Look below the video settings for **Mod Settings**. Select a mod and a category.
 
 Move up or down to select a row. Use left and right to adjust a slider, or confirm to toggle or cycle a choice. A picker with arrows keeps a draft until you select **Apply**. Back discards that draft.
