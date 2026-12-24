@@ -175,6 +175,15 @@ public sealed partial class PageBuilder
         items.Add(new ActionSetting(label, run, status, enabled));
     }
 
+    /// <summary>Ask for confirmation before resetting the named target. Excluded from bulk reset.</summary>
+    public void AddResetAction(LocalizedText label, Func<string> target, Action reset)
+    {
+        ArgumentNullException.ThrowIfNull(label);
+        ArgumentNullException.ThrowIfNull(target);
+        ArgumentNullException.ThrowIfNull(reset);
+        items.Add(new ActionSetting(label, reset, () => "", () => true) { ResetTarget = target });
+    }
+
     /// <summary>A live line of information without a focus stop or reset action.</summary>
     public void AddReadout(LocalizedText label, Func<string> read, Func<bool> visible = null)
     {
@@ -263,6 +272,7 @@ internal sealed class PickerSetting(LocalizedText label, LocalizedText apply, IS
 
 internal sealed class ActionSetting(LocalizedText label, Action run, Func<string> status, Func<bool> enabled) : Setting(label)
 {
+    internal Func<string> ResetTarget { get; init; }
     internal string Status => status();
     internal bool Enabled => enabled();
     internal void Run() { if (Enabled) run(); }

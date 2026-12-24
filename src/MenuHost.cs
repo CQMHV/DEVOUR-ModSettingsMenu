@@ -56,7 +56,8 @@ internal sealed class MenuHost : IDisposable
                     game ? game.graphicsSettingsCanvasGroup : menu.graphicsSettingsCanvasGroup,
                     game ? game.masterVolumeSlider : menu.masterVolumeSlider,
                     game ? game.vsyncButton : menu.vsyncButton,
-                    game ? game.antialiasingDropdown : menu.antialiasingDropdown);
+                    game ? game.antialiasingDropdown : menu.antialiasingDropdown,
+                    game ? game.confirmModalCanvasGroup : menu.confirmModalCanvasGroup);
             }
             catch
             {

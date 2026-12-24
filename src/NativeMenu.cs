@@ -21,6 +21,10 @@ internal sealed class NativeMenu(CanvasGroup options, Font font) : IDisposable
     private GameObject container, banner, sliderTemplate, screen;
     private ScrollRect scroll;
     private Dropdown dropdownTemplate;
+    private CanvasGroup confirmTemplate, screenInput;
+    private GameObject confirmation;
+    private Button cancel, confirm;
+    private Selectable returnFocus;
     private Text title, titleTemplate;
     private Mod mod;
     private Page page;
@@ -32,18 +36,20 @@ internal sealed class NativeMenu(CanvasGroup options, Font font) : IDisposable
     private bool bannerVisible, containerVisible;
     private static string Label(string key) => SettingsMenu.Text.Get(key);
 
-    internal void Attach(Button video, Button backButton, CanvasGroup graphics, Slider volume, Button vsync, Dropdown antialiasing)
+    internal void Attach(Button video, Button backButton, CanvasGroup graphics, Slider volume, Button vsync, Dropdown antialiasing, CanvasGroup confirmModal)
     {
         buttonTemplate = video;
         back = backButton;
         toggleTemplate = vsync;
         dropdownTemplate = antialiasing;
+        confirmTemplate = confirmModal;
         sliderTemplate = volume.transform.parent.gameObject;
         container = video.transform.parent.gameObject;
         banner = options.transform.Find("Banner").gameObject;
 
         screen = Widgets.Rect(options.transform, "Mod Settings").gameObject;
         screen.SetActive(false);
+        screenInput = screen.AddComponent<CanvasGroup>();
         screen.transform.SetSiblingIndex(back.transform.GetSiblingIndex());
         titleTemplate = graphics.transform.Find("Header/Text").GetComponent<Text>();
         var header = Widgets.Copy(graphics.transform.Find("Header").gameObject, screen.transform);
@@ -78,8 +84,9 @@ internal sealed class NativeMenu(CanvasGroup options, Font font) : IDisposable
         scroll.verticalNormalizedPosition = position;
     }
 
-    private Action Guard(Action callback, Transform row = null) => () =>
+    private Action Guard(Action callback, Transform row = null, bool modal = false) => () =>
     {
+        if (confirmation && !modal) return;
         if (revision != SettingsMenu.Revision || !screen || !options || !options.interactable) return;
         if (row is not null && (!row || !row.gameObject.activeInHierarchy)) return;
         try { callback(); }
@@ -96,13 +103,63 @@ internal sealed class NativeMenu(CanvasGroup options, Font font) : IDisposable
         containerVisible = container.activeSelf;
         bannerVisible = banner.activeSelf;
         originalBack = back.onClick;
-        Widgets.Bind(back, Guard(Back));
+        Widgets.Bind(back, Guard(Back, modal: true));
         container.SetActive(false);
         Render();
     }
 
+    private void AskReset(string action, string target, Selectable origin, Action reset)
+    {
+        if (confirmation) return;
+        var root = Widgets.Rect(options.transform, "Reset confirmation");
+        confirmation = root.gameObject;
+        confirmation.SetActive(false);
+        var modal = Widgets.Copy(confirmTemplate.gameObject, root).GetComponent<CanvasGroup>();
+        modal.alpha = 1;
+        modal.interactable = modal.blocksRaycasts = true;
+        var panel = modal.transform.Find("Background");
+        Widgets.Label(panel.Find("Text"), font).text = $"{action} — {target}\n{Label("menu.irreversible")}";
+        Button Bind(string path, string caption, Action click)
+        {
+            var button = panel.Find("Buttons/" + path).GetComponent<Button>();
+            Widgets.Label(button.transform.Find("Text"), font).text = caption;
+            Widgets.Bind(button, Guard(click, root, modal: true));
+            return button;
+        }
+        cancel = Bind("No Button", Label("color.cancel"), Dismiss);
+        confirm = Bind("Yes Button", Label("menu.confirmReset"), () =>
+        {
+            Dismiss();
+            reset();
+        });
+        Widgets.Navigation(new Selectable[] { cancel, confirm });
+        foreach (var button in new[] { cancel, confirm })
+        {
+            var nav = button.navigation;
+            nav.selectOnLeft = nav.selectOnRight = button == cancel ? confirm : cancel;
+            button.navigation = nav;
+        }
+        returnFocus = origin;
+        screenInput.interactable = screenInput.blocksRaycasts = false;
+        confirmation.SetActive(true);
+        pendingFocus = cancel;
+    }
+
+    private void Dismiss()
+    {
+        if (!confirmation) return;
+        confirmation.SetActive(false);
+        Object.Destroy(confirmation);
+        confirmation = null;
+        cancel = confirm = null;
+        if (screenInput) screenInput.interactable = screenInput.blocksRaycasts = true;
+        pendingFocus = returnFocus;
+        returnFocus = null;
+    }
+
     private void Back()
     {
+        if (confirmation) { Dismiss(); return; }
         foreach (var control in controls)
             if (control is Dropdown dropdown && dropdown && dropdown.m_Dropdown)
             {
@@ -131,6 +188,7 @@ internal sealed class NativeMenu(CanvasGroup options, Font font) : IDisposable
 
     private void Render(object previous = null)
     {
+        Dismiss();
         screen.SetActive(false);
         ReleaseCustom();
         ClearRows();
@@ -171,7 +229,8 @@ internal sealed class NativeMenu(CanvasGroup options, Font font) : IDisposable
             var selected = mod;
             Link(Label("menu.resetAll"), () =>
             {
-                if (page == null && mod == selected) selected.Reset();
+                if (page == null && mod == selected)
+                    AskReset(Label("menu.resetAll"), selected.Title.Value, controls[^1], selected.Reset);
             });
         }
         else
@@ -254,7 +313,17 @@ internal sealed class NativeMenu(CanvasGroup options, Font font) : IDisposable
             Widgets.Left(caption.rectTransform, 10, 108);
             var status = Widgets.Label(button.transform.Find("Value"), font);
             Widgets.StretchWidth(status.rectTransform, 122, 10);
-            Widgets.Bind(button, Guard(() => { action.Run(); Refresh(); }, row));
+            Widgets.Bind(button, Guard(() =>
+            {
+                if (!action.Enabled) return;
+                void Run() { action.Run(); Refresh(); }
+                if (action.ResetTarget == null) { Run(); return; }
+                var target = action.ResetTarget();
+                AskReset(label, target, button, () =>
+                {
+                    if (action.Visible && action.ResetTarget() == target) Run();
+                });
+            }, row));
             redraw.Add(() =>
             {
                 status.text = action.Status;
@@ -452,6 +521,18 @@ internal sealed class NativeMenu(CanvasGroup options, Font font) : IDisposable
     internal void UpdateSelection()
     {
         if (!pendingFocus && originalBack == null) return;
+        if (confirmation)
+        {
+            var current = EventSystem.current;
+            if (current && !current.alreadySelecting)
+            {
+                if (pendingFocus || (current.currentSelectedGameObject != cancel.gameObject &&
+                    current.currentSelectedGameObject != confirm.gameObject))
+                    current.SetSelectedGameObject(cancel.gameObject);
+                pendingFocus = null;
+            }
+            return;
+        }
         if (custom != null)
         {
             custom.Tick();
@@ -532,6 +613,7 @@ internal sealed class NativeMenu(CanvasGroup options, Font font) : IDisposable
     internal void Close()
     {
         if (originalBack == null) return;
+        Dismiss();
         if (back) back.onClick = originalBack;
         originalBack = null;
         ReleaseCustom();

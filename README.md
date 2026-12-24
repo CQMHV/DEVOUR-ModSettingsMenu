@@ -26,7 +26,7 @@ Merge the `BepInEx` folder from each ZIP into the folder containing `DEVOUR.exe`
 
 Move up or down to select a row. Use left and right to adjust a slider, or confirm to toggle or cycle a choice. A picker with arrows keeps a draft until you select **Apply**. Back discards that draft.
 
-**Reset** restores one setting. To reset all editable settings for one mod, return to its category list and select **Reset all mod settings** at the bottom. Other mods keep their settings.
+**Reset** restores one setting. To reset all editable settings for one mod, return to its category list and select **Reset all mod settings** at the bottom. The dialog names the mod and focuses **Cancel**. Back cancels the reset. Other mods keep their settings.
 
 The menu follows all 24 game languages and uses English for missing text. Each mod saves its own values. Remove dependent mods before removing the menu.
 
@@ -106,6 +106,7 @@ Save this file as `Example.Localization.json` next to the example DLL.
 | `AddDynamicChoice` | Show a native dropdown with a live count and labels. Keep both the selected and default indices valid when refreshing the list. |
 | `ConfigureLast` | Control visibility and editing for the previous setting. A locked row also locks its reset button. Resetting the mod skips locked settings. |
 | `AddPicker` | Give each row an `ISettingsPicker`. `Step` changes the draft, `Apply` saves it, `Reset` acts immediately and `Cancel` discards the draft. |
+| `AddResetAction` | Confirm a reset of a named target. The dialog shows the current target and defaults to Cancel. Bulk reset skips this action. |
 | `AddAction` | Run a command and show its status. Reset never triggers commands. Keep status callbacks cheap and free of side effects. |
 | `AddColor` | Bind an opaque sRGB color. `ColorSample` selects the preview. |
 | `AddReadout` | Show a live, non-interactive line of text with an optional visibility condition. It does not take controller focus. |

@@ -7,7 +7,9 @@
         "toggle.off": "Off",
         "color.apply": "Apply",
         "color.cancel": "Cancel",
-        "color.invalid": "Enter #RRGGBB"
+        "color.invalid": "Enter #RRGGBB",
+        "menu.confirmReset": "Confirm reset",
+        "menu.irreversible": "This cannot be undone."
     },
     "japanese": {
         "menu.title": "MOD 設定",
@@ -17,7 +19,9 @@
         "toggle.off": "オフ",
         "color.apply": "適用",
         "color.cancel": "キャンセル",
-        "color.invalid": "#RRGGBB 形式で入力"
+        "color.invalid": "#RRGGBB 形式で入力",
+        "menu.confirmReset": "リセットする",
+        "menu.irreversible": "この操作は取り消せません。"
     },
     "chinese": {
         "menu.title": "模组设置",
@@ -27,7 +31,9 @@
         "toggle.off": "关",
         "color.apply": "应用",
         "color.cancel": "取消",
-        "color.invalid": "请输入 #RRGGBB 格式的颜色"
+        "color.invalid": "请输入 #RRGGBB 格式的颜色",
+        "menu.confirmReset": "确认还原",
+        "menu.irreversible": "此操作无法撤销。"
     },
     "russian": {
         "menu.title": "Настройки модов",
@@ -37,7 +43,9 @@
         "toggle.off": "Выкл.",
         "color.apply": "Применить",
         "color.cancel": "Отмена",
-        "color.invalid": "Введите #RRGGBB"
+        "color.invalid": "Введите #RRGGBB",
+        "menu.confirmReset": "Сбросить",
+        "menu.irreversible": "Это действие нельзя отменить."
     },
     "polish": {
         "menu.title": "Ustawienia modów",
@@ -47,7 +55,9 @@
         "toggle.off": "Wył.",
         "color.apply": "Zastosuj",
         "color.cancel": "Anuluj",
-        "color.invalid": "Wpisz #RRGGBB"
+        "color.invalid": "Wpisz #RRGGBB",
+        "menu.confirmReset": "Zresetuj",
+        "menu.irreversible": "Tej operacji nie można cofnąć."
     },
     "german": {
         "menu.title": "Mod-Einstellungen",
@@ -57,7 +67,9 @@
         "toggle.off": "Aus",
         "color.apply": "Anwenden",
         "color.cancel": "Abbrechen",
-        "color.invalid": "#RRGGBB eingeben"
+        "color.invalid": "#RRGGBB eingeben",
+        "menu.confirmReset": "Zurücksetzen",
+        "menu.irreversible": "Diese Aktion kann nicht rückgängig gemacht werden."
     },
     "spanish-sp": {
         "menu.title": "Ajustes de mods",
@@ -67,7 +79,9 @@
         "toggle.off": "No",
         "color.apply": "Aplicar",
         "color.cancel": "Cancelar",
-        "color.invalid": "Introduce #RRGGBB"
+        "color.invalid": "Introduce #RRGGBB",
+        "menu.confirmReset": "Restablecer",
+        "menu.irreversible": "Esta acción no se puede deshacer."
     },
     "french": {
         "menu.title": "Options des mods",
@@ -77,7 +91,9 @@
         "toggle.off": "Non",
         "color.apply": "Appliquer",
         "color.cancel": "Annuler",
-        "color.invalid": "Saisissez #RRGGBB"
+        "color.invalid": "Saisissez #RRGGBB",
+        "menu.confirmReset": "Réinitialiser",
+        "menu.irreversible": "Cette action est irréversible."
     },
     "italian": {
         "menu.title": "Impostazioni mod",
@@ -87,7 +103,9 @@
         "toggle.off": "No",
         "color.apply": "Applica",
         "color.cancel": "Annulla",
-        "color.invalid": "Inserisci #RRGGBB"
+        "color.invalid": "Inserisci #RRGGBB",
+        "menu.confirmReset": "Ripristina",
+        "menu.irreversible": "Questa azione è irreversibile."
     },
     "korean": {
         "menu.title": "모드 설정",
@@ -97,7 +115,9 @@
         "toggle.off": "꺼짐",
         "color.apply": "적용",
         "color.cancel": "취소",
-        "color.invalid": "#RRGGBB 형식으로 입력"
+        "color.invalid": "#RRGGBB 형식으로 입력",
+        "menu.confirmReset": "초기화 확인",
+        "menu.irreversible": "이 작업은 되돌릴 수 없습니다."
     },
     "turkish": {
         "menu.title": "Mod ayarları",
@@ -107,7 +127,9 @@
         "toggle.off": "Kapalı",
         "color.apply": "Uygula",
         "color.cancel": "İptal",
-        "color.invalid": "#RRGGBB girin"
+        "color.invalid": "#RRGGBB girin",
+        "menu.confirmReset": "Sıfırla",
+        "menu.irreversible": "Bu işlem geri alınamaz."
     },
     "spanish-la": {
         "menu.title": "Configuración de mods",
@@ -117,7 +139,9 @@
         "toggle.off": "No",
         "color.apply": "Aplicar",
         "color.cancel": "Cancelar",
-        "color.invalid": "Ingresa #RRGGBB"
+        "color.invalid": "Ingresa #RRGGBB",
+        "menu.confirmReset": "Restablecer",
+        "menu.irreversible": "Esta acción no se puede deshacer."
     },
     "portuguese": {
         "menu.title": "Opções dos mods",
@@ -127,7 +151,9 @@
         "toggle.off": "Não",
         "color.apply": "Aplicar",
         "color.cancel": "Cancelar",
-        "color.invalid": "Introduz #RRGGBB"
+        "color.invalid": "Introduz #RRGGBB",
+        "menu.confirmReset": "Repor",
+        "menu.irreversible": "Esta ação não pode ser anulada."
     },
     "thai": {
         "menu.title": "ตั้งค่าม็อด",
@@ -137,7 +163,9 @@
         "toggle.off": "ปิด",
         "color.apply": "ใช้",
         "color.cancel": "ยกเลิก",
-        "color.invalid": "ใส่รหัส #RRGGBB"
+        "color.invalid": "ใส่รหัส #RRGGBB",
+        "menu.confirmReset": "ยืนยันการรีเซ็ต",
+        "menu.irreversible": "ไม่สามารถเลิกทำการดำเนินการนี้ได้"
     },
     "czech": {
         "menu.title": "Nastavení modů",
@@ -147,7 +175,9 @@
         "toggle.off": "Vyp.",
         "color.apply": "Použít",
         "color.cancel": "Zrušit",
-        "color.invalid": "Zadejte #RRGGBB"
+        "color.invalid": "Zadejte #RRGGBB",
+        "menu.confirmReset": "Obnovit",
+        "menu.irreversible": "Tuto akci nelze vrátit zpět."
     },
     "hungary": {
         "menu.title": "Modbeállítások",
@@ -157,7 +187,9 @@
         "toggle.off": "Ki",
         "color.apply": "Alkalmaz",
         "color.cancel": "Mégse",
-        "color.invalid": "Formátum #RRGGBB"
+        "color.invalid": "Formátum #RRGGBB",
+        "menu.confirmReset": "Visszaállítás",
+        "menu.irreversible": "Ez a művelet nem vonható vissza."
     },
     "Romanian": {
         "menu.title": "Setări moduri",
@@ -167,7 +199,9 @@
         "toggle.off": "Oprit",
         "color.apply": "Aplică",
         "color.cancel": "Anulează",
-        "color.invalid": "Introdu #RRGGBB"
+        "color.invalid": "Introdu #RRGGBB",
+        "menu.confirmReset": "Resetează",
+        "menu.irreversible": "Această acțiune este ireversibilă."
     },
     "slovak": {
         "menu.title": "Nastavenia modov",
@@ -177,7 +211,9 @@
         "toggle.off": "Vyp.",
         "color.apply": "Použiť",
         "color.cancel": "Zrušiť",
-        "color.invalid": "Zadajte #RRGGBB"
+        "color.invalid": "Zadajte #RRGGBB",
+        "menu.confirmReset": "Obnoviť",
+        "menu.irreversible": "Túto akciu nemožno vrátiť späť."
     },
     "dutch": {
         "menu.title": "Modinstellingen",
@@ -187,7 +223,9 @@
         "toggle.off": "Uit",
         "color.apply": "Toepassen",
         "color.cancel": "Annuleren",
-        "color.invalid": "Voer #RRGGBB in"
+        "color.invalid": "Voer #RRGGBB in",
+        "menu.confirmReset": "Herstellen",
+        "menu.irreversible": "Dit kan niet ongedaan worden gemaakt."
     },
     "norwegian": {
         "menu.title": "Moddinnstillinger",
@@ -197,7 +235,9 @@
         "toggle.off": "Av",
         "color.apply": "Bruk",
         "color.cancel": "Avbryt",
-        "color.invalid": "Skriv inn #RRGGBB"
+        "color.invalid": "Skriv inn #RRGGBB",
+        "menu.confirmReset": "Tilbakestill",
+        "menu.irreversible": "Dette kan ikke angres."
     },
     "portuguese-br": {
         "menu.title": "Configurações dos mods",
@@ -207,7 +247,9 @@
         "toggle.off": "Não",
         "color.apply": "Aplicar",
         "color.cancel": "Cancelar",
-        "color.invalid": "Digite #RRGGBB"
+        "color.invalid": "Digite #RRGGBB",
+        "menu.confirmReset": "Redefinir",
+        "menu.irreversible": "Esta ação não pode ser desfeita."
     },
     "indonesian": {
         "menu.title": "Pengaturan Mod",
@@ -217,7 +259,9 @@
         "toggle.off": "Nonaktif",
         "color.apply": "Terapkan",
         "color.cancel": "Batal",
-        "color.invalid": "Masukkan #RRGGBB"
+        "color.invalid": "Masukkan #RRGGBB",
+        "menu.confirmReset": "Atur ulang",
+        "menu.irreversible": "Tindakan ini tidak dapat diurungkan."
     },
     "finnish": {
         "menu.title": "Modiasetukset",
@@ -227,7 +271,9 @@
         "toggle.off": "Pois",
         "color.apply": "Käytä",
         "color.cancel": "Peruuta",
-        "color.invalid": "Syötä #RRGGBB"
+        "color.invalid": "Syötä #RRGGBB",
+        "menu.confirmReset": "Palauta",
+        "menu.irreversible": "Tätä toimintoa ei voi kumota."
     },
     "ukrainian": {
         "menu.title": "Налаштування модів",
@@ -237,6 +283,8 @@
         "toggle.off": "Вимк.",
         "color.apply": "Застосувати",
         "color.cancel": "Скасувати",
-        "color.invalid": "Введіть #RRGGBB"
+        "color.invalid": "Введіть #RRGGBB",
+        "menu.confirmReset": "Скинути",
+        "menu.irreversible": "Цю дію неможливо скасувати."
     }
 }

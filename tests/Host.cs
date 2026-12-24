@@ -190,7 +190,7 @@ namespace UnityEngine.UI
     {
         public enum Mode { Explicit }
         public Mode mode;
-        public Selectable selectOnUp, selectOnDown;
+        public Selectable selectOnUp, selectOnDown, selectOnLeft, selectOnRight;
         public static Navigation defaultNavigation => new();
     }
     public class Button : Selectable
@@ -274,7 +274,7 @@ internal class RewiredHelpers : UnityEngine.Object
 
 internal class Templates : UnityEngine.Object
 {
-    public CanvasGroup graphicsSettingsCanvasGroup, options;
+    public CanvasGroup graphicsSettingsCanvasGroup, options, confirmModalCanvasGroup;
     public Dropdown antialiasingDropdown;
     public int GraphicsChanges;
     public Slider masterVolumeSlider;
@@ -283,6 +283,16 @@ internal class Templates : UnityEngine.Object
 
     public Templates()
     {
+        confirmModalCanvasGroup = new GameObject("Confirm Modal").Attach(new CanvasGroup());
+        var panel = confirmModalCanvasGroup.gameObject.Child("Background");
+        panel.Child("Text", typeof(Text));
+        var buttons = panel.Child("Buttons");
+        foreach (var name in new[] { "No Button", "Yes Button" })
+        {
+            var button = buttons.Child(name, typeof(Button));
+            button.Child("Text", typeof(Text));
+            button.GetComponent<Button>().onClick.AddListener((Action)(() => throw new Exception("Original modal callback")));
+        }
         var root = new GameObject("Options");
         options = root.Attach(new CanvasGroup());
         root.Child("Background");

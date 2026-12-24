@@ -152,6 +152,8 @@ void Click(Button button)
 }
 void Link(int index) => Click(At(index).GetComponent<Button>());
 void Back() => Click(scene.back);
+Transform Prompt() => Root().Find("Reset confirmation/Confirm Modal/Background");
+Button Answer(bool yes) => Prompt().Find(yes ? "Buttons/Yes Button" : "Buttons/No Button").GetComponent<Button>();
 
 foreach (bool inGame in new[] { false, true })
 {
@@ -248,6 +250,7 @@ foreach (bool inGame in new[] { false, true })
     Back();
     Check(picker.Pending == 0 && picker.Resets == resets + 1, "leaving the picker cancels the draft only");
     Click(WholeMod().GetComponent<Button>());
+    Click(Answer(true));
     Check(picker.Pending == 0 && picker.Resets == resets + 2 && picker.Scans == scans + 1,
         "mod reset includes pickers and never invokes commands");
     Link(0);
@@ -335,6 +338,15 @@ foreach (bool inGame in new[] { false, true })
     Back();
     Check(EventSystem.current.Selected == At(1).gameObject, "category focus");
     Click(WholeMod().GetComponent<Button>());
+    Check(flag && EventSystem.current.Selected == Answer(false).gameObject &&
+        Prompt().Find("Text").GetComponent<Text>().text.Contains(title.Value), "cancel focused, named mod, no immediate reset");
+    Back();
+    Check(flag && !Prompt() && EventSystem.current.Selected == WholeMod().gameObject, "back cancels and restores focus");
+    Click(WholeMod().GetComponent<Button>());
+    Click(Answer(false));
+    Check(flag && !Prompt(), "explicit cancel");
+    Click(WholeMod().GetComponent<Button>());
+    Click(Answer(true));
     Check(!flag && brightness == 1 && quality == 1 && other, "mod-only reset");
     Link(1);
     Check(At(0).Find("VSync/Value").GetComponent<Text>().text == (inGame ? "关" : "Off"), "reopened page reflects reset");
@@ -462,6 +474,37 @@ using (SettingsMenu.Register("dropdown", title, builder =>
     Back();
     Back();
 }
+int profileResets = 0;
+string profileName = "Custom";
+using (SettingsMenu.Register("profile", title, builder =>
+    builder.AddPage(label).AddResetAction(label, () => profileName, () => profileResets++)))
+{
+    host.Tick();
+    Click(Entry());
+    Link(0);
+    Link(0);
+    var resetProfile = At(0).Find("VSync").GetComponent<Button>();
+    Click(resetProfile);
+    Check(profileResets == 0 && Prompt().Find("Text").GetComponent<Text>().text.Contains("Custom"), "named profile confirmation");
+    var oldYes = Answer(true).onClick;
+    Back();
+    Click(resetProfile);
+    oldYes.Invoke();
+    Check(profileResets == 0 && Prompt(), "stale confirm ignored");
+    profileName = "Other";
+    Click(Answer(true));
+    Check(profileResets == 0, "changed target not reset");
+    Click(resetProfile);
+    var yes = Answer(true);
+    Click(yes);
+    yes.onClick.Invoke();
+    Check(profileResets == 1 && !Prompt(), "one confirmed reset");
+    Click(resetProfile);
+    scene.options.interactable = false;
+    host.Tick();
+    Check(!Prompt() && profileResets == 1, "external close discards confirmation");
+    scene.options.interactable = true;
+}
 bool showChild = true, childValue = false;
 using (SettingsMenu.Register("nested", title, builder =>
     builder.AddPage(title).AddSubpage(label, child =>
@@ -478,6 +521,7 @@ using (SettingsMenu.Register("nested", title, builder =>
     Check(Header() == title.Value && childValue && !WholeMod(), "parent category has no mod-wide reset");
     Back();
     Click(WholeMod().GetComponent<Button>());
+    Click(Answer(true));
     Check(!childValue, "recursive reset");
     Link(0);
     Link(0);
@@ -513,6 +557,7 @@ using (SettingsMenu.Register("custom", title, builder => builder.AddCustomPage(l
     Link(0);
     Check(visits.Count == 0, "lazy page");
     Click(WholeMod().GetComponent<Button>());
+    Click(Answer(true));
     Check(customResets == 1 && visits.Count == 0, "reset without opening");
     Link(0);
     var visit = visits.Single();
@@ -632,6 +677,7 @@ using (SettingsMenu.Register("colors", title, builder => builder.AddPage(label).
     Back();
     Back();
     Click(WholeMod().GetComponent<Button>());
+    Click(Answer(true));
     Link(0);
     Link(0);
     Check(saves == 2 && saved == red && At(0).gameObject.name.EndsWith("#FF3030"), "reset all refreshes swatch");

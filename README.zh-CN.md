@@ -21,7 +21,7 @@ Windows x64 桌面版 DEVOUR 的 BepInEx 6 IL2CPP 设置菜单插件。依赖 [D
 1. 安装提供设置页面的模组，例如 [Enhancements](https://github.com/CQMHV/DEVOUR-Enhancements/releases/latest)。请将每个模组的翻译文件与其 DLL 放在一起。
 2. 在主菜单打开「选项」，或在对局中按 Esc 打开「选项」。在原版视频设置下方选择「模组设置」（Mod Settings）。
 3. 选择模组和分类。拖动滑条调整数值，点击开关切换状态。点击多选项设置会切换到下一项，最后一项之后回到第一项。
-4. 点击选项旁的「还原」只恢复这一项。如需重置整个模组，返回该模组的分类列表，点击末尾的「还原此模组全部设置」。这会重置该模组所有分类中可编辑的设置，不会改动其他模组。
+4. 点击选项旁的「还原」只恢复这一项。如需重置整个模组，返回该模组的分类列表，点击末尾的「还原此模组全部设置」。弹窗显示模组名，默认选中「取消」，按返回键也可取消。确认后会重置该模组所有分类中可编辑的设置，不会改动其他模组。
 5. 有左右箭头的项目可先浏览，点击同行的「应用」才会保存，返回时放弃未应用的选择。点击「刷新」等操作按钮可执行命令，右侧会显示状态。
 6. 使用原版返回按钮或取消操作逐级返回。手柄上下选择项目，左右调整滑条，按确认键切换开关或多选项设置。菜单跟随游戏的 24 种语言和专用字体，缺失翻译时使用相应的英文文案。
 
@@ -101,6 +101,7 @@ public sealed class Example : BasePlugin
 - `ConfigureLast(visible, editable, locked)` 为刚添加的滑条、开关或多选项设置显示和编辑条件。条件为空时默认允许。锁定时提供本地化的锁定文字，控件和还原按钮一起禁用。全部还原跳过锁定项，但会重置隐藏的可编辑项。
 - `mod.AddCustomPage(title, () => new MyPage(), reset)` 注册与普通设置页同级的自定义页面。工厂每次进入创建一个 `ICustomPage`。在 `Open(CustomPageContext context)` 中向 `context.Root` 添加界面，`context.AddButton(parent, label, click)` 复制原版按钮并接入焦点管理，`context.TitleStyle` 提供标题样式。原版返回键保持生效，也可调用 `context.Back()` 返回。页面激活后每帧调用 `Tick()`。返回、关闭选项、注销、切换语言重建或初始化失败时调用 `Dispose()`，菜单销毁根节点，页面负责释放自建相机、纹理等资源。可选的 `reset` 回调在还原全部设置时执行，无需打开页面。
 - `AddPicker(label, apply, picker)` 为动态列表提供前后浏览、确认和还原。每行使用一个独立的 `ISettingsPicker`。通过 `Display` 返回纯文本，`CanBrowse` 和 `CanApply` 分别决定箭头和确认按钮是否可用。`Step(-1)`、`Step(1)` 只修改待选项，`Apply()` 确认更改，`Reset()` 立即还原。页面返回、菜单关闭和注销时调用 `Cancel()` 放弃待选项，切换语言时保留待选项。
+- `AddResetAction(label, target, reset)` 添加需要确认的还原按钮。弹窗显示当前目标名称，默认选中「取消」。整模组还原不会触发此操作。
 - `AddAction(label, run, status, enabled)` 添加带状态和可用性判断的操作按钮。还原设置不会执行操作。包含动态选择或操作按钮的页面在显示时定期重读状态，读取回调须避免写入和耗时扫描。
 - `AddColor(label, defaultValue, read, write, sample)` 绑定 `Rgb` 值，红绿蓝各为 0 至 255。默认预览为 `ColorSample.Swatch`，可传入 `ColorSample.Outline | ColorSample.Marker` 同时展示描边与标记。应用和模组级还原会调用写入回调。用 `Rgb.TryParse` 解析带或不带井号的六位十六进制颜色，`ToString()` 输出大写的 `#RRGGBB`。
 - `AddReadout(label, read, visible)` 添加只读说明行，适合展示生效值。可选的 `visible` 控制显示，不占手柄焦点，也不参与还原。
