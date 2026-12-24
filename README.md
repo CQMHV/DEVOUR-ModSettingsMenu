@@ -2,15 +2,15 @@
 
 [简体中文](README.zh-CN.md) · [Changelog](CHANGELOG.md) · [Attribution](NOTICE.md)
 
-**1.1.0 · Windows x64 · BepInEx 6 IL2CPP**
+**1.2.0 · Windows x64 · BepInEx 6 IL2CPP**
 
-New in 1.1.0 — a color picker and live read-only rows.
+Version 1.2.0 adds native dropdowns and confirmation dialogs for bulk resets.
 
 Open **Options → Mod Settings** in the main menu or during a match. Participating mods share the game's controls, fonts, back button and controller navigation. The menu is local to each player.
 
 ## Install
 
-Download the Windows x64 ZIP from [GitHub Releases](https://github.com/CQMHV/DEVOUR-ModSettingsMenu/releases/latest) or [Nexus Mods](https://www.nexusmods.com/devour/mods/31). Both sites offer the same manual installation package. No compilation is required.
+Download the Windows x64 ZIP from [GitHub Releases](https://github.com/CQMHV/DEVOUR-ModSettingsMenu/releases/latest). [Nexus Mods](https://www.nexusmods.com/devour/mods/31) offers an older build. No compilation is required.
 
 Install [BepInEx 6 Unity IL2CPP for Windows x64](https://builds.bepinex.dev/projects/bepinex_be) separately. On first setup, start DEVOUR once and exit. Close the game before installing plugins.
 

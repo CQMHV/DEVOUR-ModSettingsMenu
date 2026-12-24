@@ -4,11 +4,11 @@
 
 Windows x64 桌面版 DEVOUR 的 BepInEx 6 IL2CPP 设置菜单插件。依赖 [DEVOUR Localization API](https://github.com/CQMHV/DEVOUR-LocalizationAPI)，供多个本机模组共用，不依赖房主或其他玩家。
 
-**1.1.0** 新增颜色选择器和实时只读信息行。
+**1.2.0** 新增原版下拉列表和批量还原确认。
 
 ## 玩家安装
 
-从 [GitHub Releases](https://github.com/CQMHV/DEVOUR-ModSettingsMenu/releases/latest) 或 [Nexus Mods](https://www.nexusmods.com/devour/mods/31) 下载 Windows x64 压缩包。两个平台提供相同的手动安装包，无需自行编译。
+从 [GitHub Releases](https://github.com/CQMHV/DEVOUR-ModSettingsMenu/releases/latest) 下载 Windows x64 压缩包。[Nexus Mods](https://www.nexusmods.com/devour/mods/31) 目前提供旧版。
 
 首次使用模组时，先安装 [Windows x64 版 BepInEx 6 IL2CPP](https://builds.bepinex.dev/projects/bepinex_be)，启动游戏一次后退出。已安装加载器的玩家请先退出游戏。
 
