@@ -85,6 +85,9 @@ public sealed partial class PageBuilder
     private readonly List<Setting> items = new();
     internal PageBuilder(LocalizedText title) => this.title = title;
 
+    /// <summary>Reset this page after the others when its controls select the active profile.</summary>
+    public bool ResetLast { get; set; }
+
     /// <summary>Add a nested settings page with an optional visibility condition.</summary>
     public void AddSubpage(LocalizedText label, Action<PageBuilder> configure, Func<bool> visible = null)
     {
@@ -194,7 +197,7 @@ public sealed partial class PageBuilder
     internal Page Finish()
     {
         if (items.Count == 0) throw new InvalidOperationException($"Page '{title.Key}' is empty.");
-        return new Page(title, items.ToArray());
+        return new Page(title, items.ToArray()) { ResetLast = ResetLast };
     }
 }
 
@@ -206,12 +209,13 @@ internal sealed class Mod(string id, LocalizedText title, Page[] pages)
 
     internal void Reset()
     {
-        foreach (var page in pages) page.Reset();
+        foreach (var page in Pages.OrderBy(p => p.ResetLast)) page.Reset();
     }
 }
 
 internal sealed partial record Page(LocalizedText Title, IReadOnlyList<Setting> Items, Action ResetCustom = null)
 {
+    internal bool ResetLast { get; init; }
     internal bool Live { get; } = Items.Any(item =>
         item is PickerSetting or ActionSetting or ReadoutSetting or ChoiceSetting { Dropdown: true } ||
         item.VisibleWhen != null || item.EditableWhen != null);
