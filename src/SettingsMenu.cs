@@ -40,6 +40,16 @@ public static class SettingsMenu
         return new Registration(mod);
     }
 
+    /// <summary>Rebuild the pages shown on the next category visit without closing the active page.</summary>
+    public static void RefreshPages(string pluginId, Action<ModBuilder> configure)
+    {
+        ArgumentNullException.ThrowIfNull(configure);
+        var mod = mods.Single(m => string.Equals(m.Id, pluginId, StringComparison.OrdinalIgnoreCase));
+        var builder = new ModBuilder();
+        configure(builder);
+        mod.Pages = builder.Finish();
+    }
+
     private sealed class Registration(Mod mod) : IDisposable
     {
         public void Dispose()
@@ -127,7 +137,20 @@ public sealed partial class PageBuilder
             throw new ArgumentException("Provide at least two non-null choices.", nameof(choices));
         if ((uint)defaultIndex >= (uint)options.Length)
             throw new ArgumentOutOfRangeException(nameof(defaultIndex));
-        items.Add(new ChoiceSetting(label, options, defaultIndex, read, write));
+        items.Add(new ChoiceSetting(label, () => options.Length, i => options[i].Value, defaultIndex, read, write));
+    }
+
+    /// <summary>Cycle a live list. Its count must stay positive and include both the current and reset indices.</summary>
+    public void AddDynamicChoice(LocalizedText label, Func<int> count, Func<int, string> display,
+        int defaultIndex, Func<int> read, Action<int> write)
+    {
+        ArgumentNullException.ThrowIfNull(label);
+        ArgumentNullException.ThrowIfNull(count);
+        ArgumentNullException.ThrowIfNull(display);
+        ArgumentNullException.ThrowIfNull(read);
+        ArgumentNullException.ThrowIfNull(write);
+        if (defaultIndex < 0 || defaultIndex >= count()) throw new ArgumentOutOfRangeException(nameof(defaultIndex));
+        items.Add(new ChoiceSetting(label, count, display, defaultIndex, read, write));
     }
 
     /// <summary>Browse a dynamic list. A page exit cancels unconfirmed edits.</summary>
@@ -157,10 +180,10 @@ public sealed partial class PageBuilder
         items.Add(new ReadoutSetting(label, read) { VisibleWhen = visible });
     }
 
-    /// <summary>Attach visibility and editing conditions to the preceding choice, toggle or slider.</summary>
+    /// <summary>Attach visibility and editing conditions to the preceding value control.</summary>
     public void ConfigureLast(Func<bool> visible, Func<bool> editable, LocalizedText locked)
     {
-        if (items.LastOrDefault() is not (ButtonSetting or SliderSetting))
+        if (items.LastOrDefault() is not (ButtonSetting or SliderSetting or ColorSetting))
             throw new InvalidOperationException("Add a value setting first.");
         var item = items[^1];
         item.VisibleWhen = visible;
@@ -179,7 +202,7 @@ internal sealed class Mod(string id, LocalizedText title, Page[] pages)
 {
     internal string Id => id;
     internal LocalizedText Title => title;
-    internal IReadOnlyList<Page> Pages => pages;
+    internal IReadOnlyList<Page> Pages { get; set; } = pages;
 
     internal void Reset()
     {
@@ -261,19 +284,23 @@ internal sealed class ToggleSetting(LocalizedText label, bool initial, Func<bool
     internal override void Reset() => write(initial);
 }
 
-internal sealed class ChoiceSetting(LocalizedText label, LocalizedText[] options, int initial,
+internal sealed class ChoiceSetting(LocalizedText label, Func<int> count, Func<int, string> display, int initial,
     Func<int> read, Action<int> write) : ButtonSetting(label)
 {
-    private int Index()
+    private int Index(int length)
     {
         int index = read();
-        if ((uint)index >= (uint)options.Length)
-            throw new InvalidOperationException($"Choice '{Label.Key}' returned index {index} for {options.Length} options.");
+        if (length <= initial || (uint)index >= (uint)length)
+            throw new InvalidOperationException($"Choice '{Label.Key}' returned index {index} for {length} options.");
         return index;
     }
 
-    internal override string Display() => options[Index()].Value;
-    internal override void Advance() => write((Index() + 1) % options.Length);
+    internal override string Display() => display(Index(count()));
+    internal override void Advance()
+    {
+        int length = count();
+        write((Index(length) + 1) % length);
+    }
     internal override void Reset() => write(initial);
 }
 

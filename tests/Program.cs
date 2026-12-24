@@ -87,6 +87,19 @@ general.Reset();
 Check(index == 2 && updates == 2, "reset to a nonzero default");
 Check(SettingsMenu.Mods.Count == 0 && SettingsMenu.Revision == 0, "atomic registration");
 
+var livePage = new PageBuilder(title);
+var liveChoices = new List<string> { "A", "B" };
+int liveIndex = 1;
+livePage.AddDynamicChoice(title, () => liveChoices.Count, i => liveChoices[i], 0,
+    () => liveIndex, i => liveIndex = i);
+var liveChoice = (ChoiceSetting)livePage.Finish().Items.Single();
+liveChoices.Add("C");
+liveChoice.Advance();
+Check(liveChoice.Display() == "C", "dynamic options added after registration");
+liveChoice.Advance();
+Check(liveIndex == 0, "dynamic choice wraps");
+Reject<ArgumentOutOfRangeException>(() => livePage.AddDynamicChoice(title, () => 0, _ => "", 0,
+    () => 0, _ => { }), "empty dynamic list");
 using var host = new MenuHost();
 Templates scene = new Horror.Menu();
 Object.Scene = scene;

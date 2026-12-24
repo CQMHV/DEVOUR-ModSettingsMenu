@@ -37,16 +37,25 @@ public sealed partial class PageBuilder
             throw new ArgumentOutOfRangeException(nameof(sample));
         items.Add(new ColorSetting(label, defaultValue, read, write, sample));
     }
+
+    /// <summary>Use the current profile's color for both picker and page resets.</summary>
+    public void SetLastColorDefault(Func<Rgb> read)
+    {
+        ArgumentNullException.ThrowIfNull(read);
+        if (items.LastOrDefault() is not ColorSetting color) throw new InvalidOperationException("Add a color first.");
+        color.DefaultColor = read;
+    }
 }
 
 internal sealed class ColorSetting(LocalizedText label, Rgb initial, Func<Rgb> read,
     Action<Rgb> write, ColorSample sample) : Setting(label)
 {
     internal Rgb Current => read();
-    internal Rgb Initial => initial;
+    internal Func<Rgb> DefaultColor;
+    internal Rgb Initial => DefaultColor?.Invoke() ?? initial;
     internal ColorSample Sample => sample;
     internal void Save(Rgb value) => write(value);
-    internal override void Reset() => write(initial);
+    internal override void Reset() => write(Initial);
 }
 
 // Kept for the current visit only, including a rebuild after a language/font change.
