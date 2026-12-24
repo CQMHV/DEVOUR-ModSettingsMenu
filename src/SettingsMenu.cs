@@ -140,7 +140,7 @@ public sealed partial class PageBuilder
         items.Add(new ChoiceSetting(label, () => options.Length, i => options[i].Value, defaultIndex, read, write));
     }
 
-    /// <summary>Cycle a live list. Its count must stay positive and include both the current and reset indices.</summary>
+    /// <summary>Show a live list in the native dropdown. Its count must stay positive and include both the current and reset indices.</summary>
     public void AddDynamicChoice(LocalizedText label, Func<int> count, Func<int, string> display,
         int defaultIndex, Func<int> read, Action<int> write)
     {
@@ -150,7 +150,7 @@ public sealed partial class PageBuilder
         ArgumentNullException.ThrowIfNull(read);
         ArgumentNullException.ThrowIfNull(write);
         if (defaultIndex < 0 || defaultIndex >= count()) throw new ArgumentOutOfRangeException(nameof(defaultIndex));
-        items.Add(new ChoiceSetting(label, count, display, defaultIndex, read, write));
+        items.Add(new ChoiceSetting(label, count, display, defaultIndex, read, write, dropdown: true));
     }
 
     /// <summary>Browse a dynamic list. A page exit cancels unconfirmed edits.</summary>
@@ -213,7 +213,8 @@ internal sealed class Mod(string id, LocalizedText title, Page[] pages)
 internal sealed partial record Page(LocalizedText Title, IReadOnlyList<Setting> Items, Action ResetCustom = null)
 {
     internal bool Live { get; } = Items.Any(item =>
-        item is PickerSetting or ActionSetting or ReadoutSetting || item.VisibleWhen != null || item.EditableWhen != null);
+        item is PickerSetting or ActionSetting or ReadoutSetting or ChoiceSetting { Dropdown: true } ||
+        item.VisibleWhen != null || item.EditableWhen != null);
 
     internal void Reset()
     {
@@ -285,8 +286,18 @@ internal sealed class ToggleSetting(LocalizedText label, bool initial, Func<bool
 }
 
 internal sealed class ChoiceSetting(LocalizedText label, Func<int> count, Func<int, string> display, int initial,
-    Func<int> read, Action<int> write) : ButtonSetting(label)
+    Func<int> read, Action<int> write, bool dropdown = false) : ButtonSetting(label)
 {
+    internal bool Dropdown => dropdown;
+    internal int Count => count();
+    internal int Selected => Index(Count);
+    internal string Caption(int i) => display(i);
+    internal void Select(int index)
+    {
+        int length = Count;
+        if (Editable && (uint)index < (uint)length && index != Index(length)) write(index);
+    }
+
     private int Index(int length)
     {
         int index = read();

@@ -419,6 +419,49 @@ first.Dispose();
 host.Tick();
 Check(revision == SettingsMenu.Revision && Container().childCount == 3 && !Screen() &&
     Container().gameObject.activeSelf && SettingsMenu.Mods.Count == 0, "last unregister cleans up");
+liveChoices[0] = "自定义";
+int selectedPreset = 1, presetWrites = 0;
+using (SettingsMenu.Register("dropdown", title, builder =>
+    builder.AddPage(title).AddDynamicChoice(label, () => liveChoices.Count, i => liveChoices[i], 0,
+        () => selectedPreset, i => { selectedPreset = i; presetWrites++; })))
+{
+    host.Tick();
+    Click(Entry());
+    Link(0);
+    Link(0);
+    var dropdown = At(0).Find("Antialiasing").GetComponent<Dropdown>();
+    Check(dropdown.options.Count == 3 && dropdown.captionText.text == "B" && presetWrites == 0, "native dropdown initial value");
+    var popup = dropdown.template.GetComponent<ScrollRect>();
+    Check(dropdown.options[0].text == "自定义" && popup.content.anchoredPosition.y == 0, "first option at top");
+    Check(popup.scrollSensitivity == 24 && dropdown.template.sizeDelta == new Vector2(-80, 172), "seven rows with one-row wheel sensitivity");
+    Check(scene.antialiasingDropdown.template.GetComponent<ScrollRect>().scrollSensitivity == 1 &&
+        scene.antialiasingDropdown.template.sizeDelta.y == 150, "leave native dropdown unchanged");
+    dropdown.m_Dropdown = new GameObject("List");
+    Back();
+    Check(!dropdown.m_Dropdown && dropdown.gameObject.activeInHierarchy && presetWrites == 0, "back only dismisses popup");
+    dropdown.onValueChanged.Invoke(2);
+    Check(selectedPreset == 2 && dropdown.captionText.text == "C" && presetWrites == 1 &&
+        scene.GraphicsChanges == 0, "direct choice never changes antialiasing");
+    liveChoices[2] = "New";
+    dropdown.onValueChanged.Invoke(1);
+    Check(presetWrites == 1 && dropdown.captionText.text == "New", "stale list is refreshed without writing");
+    Click(At(0).GetChild(0).GetComponent<Button>());
+    Check(selectedPreset == 0 && dropdown.captionText.text == "自定义" && presetWrites == 2, "reset dropdown");
+    liveChoices.AddRange(Enumerable.Range(1, 50).Select(i => $"Preset {i}"));
+    Time.unscaledTime += .3f;
+    host.Tick();
+    Check(dropdown.options.Count == 53 && presetWrites == 2, "list expands after rescan");
+    dropdown.onValueChanged.Invoke(52);
+    Check(selectedPreset == 52 && dropdown.captionText.text == "Preset 50" && presetWrites == 3, "direct selection at end of list");
+    liveChoices.RemoveRange(3, 50);
+    selectedPreset = 0;
+    Time.unscaledTime += .3f;
+    host.Tick();
+    Check(dropdown.options.Count == 3 && dropdown.captionText.text == "自定义" && presetWrites == 3, "list shrinks without another write");
+    Back();
+    Back();
+    Back();
+}
 bool showChild = true, childValue = false;
 using (SettingsMenu.Register("nested", title, builder =>
     builder.AddPage(title).AddSubpage(label, child =>

@@ -103,6 +103,7 @@ Save this file as `Example.Localization.json` next to the example DLL.
 | `AddPage`, `AddSubpage` | Register pages in display order. Hiding a subpage returns the player to its parent. |
 | `AddToggle`, `AddSlider` | Bind read and write callbacks. The slider maximum and default must align with steps measured from the minimum. |
 | `AddChoice` | Cycle through at least two labels. Supply a valid zero-based index. A language change redraws the current choice without writing it again. |
+| `AddDynamicChoice` | Show a native dropdown with a live count and labels. Keep both the selected and default indices valid when refreshing the list. |
 | `ConfigureLast` | Control visibility and editing for the previous setting. A locked row also locks its reset button. Resetting the mod skips locked settings. |
 | `AddPicker` | Give each row an `ISettingsPicker`. `Step` changes the draft, `Apply` saves it, `Reset` acts immediately and `Cancel` discards the draft. |
 | `AddAction` | Run a command and show its status. Reset never triggers commands. Keep status callbacks cheap and free of side effects. |

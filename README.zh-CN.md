@@ -97,6 +97,7 @@ public sealed class Example : BasePlugin
 - 标题、标签和单位使用 `LocalizedText`，在绘制时按当前语言解析。开关支持自定义 `on`、`off` 标签。滑条的上限和默认值必须在从最小值起算的步长网格上。
 - `AddSubpage(label, configure, visible)` 添加分类子页。可选的 visible 控制入口显示，入口隐藏时会退回上级。还原全部设置也会重置子页内可编辑的选项。
 - `AddChoice(label, choices, defaultIndex, read, write)` 提供循环单选。传入至少两个非空的 `LocalizedText` 标签。菜单复制选项列表，按顺序从 0 编号。默认索引和读取结果都必须在列表范围内。每次确认只调用一次写入回调，切换语言只重新显示当前选项。示例的默认索引 1 对应「中」。
+- `AddDynamicChoice(label, count, display, defaultIndex, read, write)` 使用原版下拉列表，支持动态更新选项和名称。刷新时请确保当前索引和默认索引仍有效。
 - `ConfigureLast(visible, editable, locked)` 为刚添加的滑条、开关或多选项设置显示和编辑条件。条件为空时默认允许。锁定时提供本地化的锁定文字，控件和还原按钮一起禁用。全部还原跳过锁定项，但会重置隐藏的可编辑项。
 - `mod.AddCustomPage(title, () => new MyPage(), reset)` 注册与普通设置页同级的自定义页面。工厂每次进入创建一个 `ICustomPage`。在 `Open(CustomPageContext context)` 中向 `context.Root` 添加界面，`context.AddButton(parent, label, click)` 复制原版按钮并接入焦点管理，`context.TitleStyle` 提供标题样式。原版返回键保持生效，也可调用 `context.Back()` 返回。页面激活后每帧调用 `Tick()`。返回、关闭选项、注销、切换语言重建或初始化失败时调用 `Dispose()`，菜单销毁根节点，页面负责释放自建相机、纹理等资源。可选的 `reset` 回调在还原全部设置时执行，无需打开页面。
 - `AddPicker(label, apply, picker)` 为动态列表提供前后浏览、确认和还原。每行使用一个独立的 `ISettingsPicker`。通过 `Display` 返回纯文本，`CanBrowse` 和 `CanApply` 分别决定箭头和确认按钮是否可用。`Step(-1)`、`Step(1)` 只修改待选项，`Apply()` 确认更改，`Reset()` 立即还原。页面返回、菜单关闭和注销时调用 `Cancel()` 放弃待选项，切换语言时保留待选项。

@@ -20,6 +20,7 @@ internal sealed class NativeMenu(CanvasGroup options, Font font) : IDisposable
     private Button.ButtonClickedEvent originalBack;
     private GameObject container, banner, sliderTemplate, screen;
     private ScrollRect scroll;
+    private Dropdown dropdownTemplate;
     private Text title, titleTemplate;
     private Mod mod;
     private Page page;
@@ -31,11 +32,12 @@ internal sealed class NativeMenu(CanvasGroup options, Font font) : IDisposable
     private bool bannerVisible, containerVisible;
     private static string Label(string key) => SettingsMenu.Text.Get(key);
 
-    internal void Attach(Button video, Button backButton, CanvasGroup graphics, Slider volume, Button vsync)
+    internal void Attach(Button video, Button backButton, CanvasGroup graphics, Slider volume, Button vsync, Dropdown antialiasing)
     {
         buttonTemplate = video;
         back = backButton;
         toggleTemplate = vsync;
+        dropdownTemplate = antialiasing;
         sliderTemplate = volume.transform.parent.gameObject;
         container = video.transform.parent.gameObject;
         banner = options.transform.Find("Banner").gameObject;
@@ -101,6 +103,12 @@ internal sealed class NativeMenu(CanvasGroup options, Font font) : IDisposable
 
     private void Back()
     {
+        foreach (var control in controls)
+            if (control is Dropdown dropdown && dropdown && dropdown.m_Dropdown)
+            {
+                dropdown.Hide();
+                return;
+            }
         if (page != null)
         {
             var previous = page;
@@ -264,6 +272,10 @@ internal sealed class NativeMenu(CanvasGroup options, Font font) : IDisposable
         {
             PickerRow(row, label, selector);
         }
+        else if (item is ChoiceSetting { Dropdown: true } choice)
+        {
+            DropdownRow(row, label, choice);
+        }
         else if (item is ButtonSetting settingButton)
         {
             var button = Widgets.Copy(toggleTemplate.gameObject, row).GetComponent<Button>();
@@ -312,6 +324,66 @@ internal sealed class NativeMenu(CanvasGroup options, Font font) : IDisposable
             });
         }
         controls.Add(reset);
+    }
+
+    private void DropdownRow(RectTransform row, string label, ChoiceSetting choice)
+    {
+        var caption = Widgets.Label(Widgets.Copy(toggleTemplate.transform.Find("Text").gameObject, row).transform, font);
+        caption.text = label;
+        Widgets.StretchWidth(caption.rectTransform, 10, 282);
+
+        // The screen is inactive here. Detach the serialized graphics callback before changing any options.
+        var dropdown = Widgets.Copy(dropdownTemplate.gameObject, row).GetComponent<Dropdown>();
+        dropdown.onValueChanged = new Dropdown.DropdownEvent();
+        Widgets.Right(dropdown.GetComponent<RectTransform>(), 92, 180);
+        void Style(Text text)
+        {
+            bool raycast = text.raycastTarget;
+            Widgets.Label(text.transform, font);
+            text.raycastTarget = raycast;
+        }
+        Style(dropdown.captionText);
+        Style(dropdown.itemText);
+
+        // The graphics dropdown only needs four entries. Keep the template's
+        // padding but fit seven rows and scroll by one row per wheel unit.
+        var template = dropdown.template;
+        var list = template.GetComponent<ScrollRect>();
+        var content = list.content;
+        float rowHeight = dropdown.itemText.transform.parent.GetComponent<RectTransform>().sizeDelta.y;
+        list.scrollSensitivity = rowHeight;
+        template.sizeDelta = new Vector2(template.sizeDelta.x, content.sizeDelta.y + 6 * rowHeight);
+        content.anchoredPosition = new Vector2(content.anchoredPosition.x, 0);
+        var labels = Array.Empty<string>();
+        bool Matches()
+        {
+            if (labels.Length != choice.Count) return false;
+            for (int i = 0; i < labels.Length; i++)
+                if (labels[i] != choice.Caption(i)) return false;
+            return true;
+        }
+        void Draw()
+        {
+            if (!Matches())
+            {
+                if (dropdown.m_Dropdown) dropdown.Hide();
+                labels = Enumerable.Range(0, choice.Count).Select(choice.Caption).ToArray();
+                dropdown.ClearOptions();
+                var options = dropdown.options;
+                foreach (var name in labels) options.Add(new Dropdown.OptionData(name));
+                dropdown.RefreshShownValue();
+            }
+            dropdown.SetValueWithoutNotify(choice.Selected);
+            dropdown.interactable = choice.Editable;
+        }
+        void Pick(int index) => Guard(() =>
+        {
+            if (Matches()) choice.Select(index);
+            Refresh();
+        }, row)();
+        dropdown.onValueChanged.AddListener((UnityEngine.Events.UnityAction<int>)(Action<int>)Pick);
+        redraw.Add(Draw);
+        controls.Add(dropdown);
     }
 
     private void PickerRow(RectTransform row, string label, PickerSetting setting)

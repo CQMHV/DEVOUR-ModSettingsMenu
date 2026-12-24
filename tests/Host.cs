@@ -40,10 +40,16 @@ namespace UnityEngine
             go.transform.SetParent(parent, world);
             foreach (var item in original.Components)
             {
-                if (item is Transform) continue;
+                if (item is RectTransform rect)
+                {
+                    go.transform.sizeDelta = rect.sizeDelta;
+                    go.transform.anchoredPosition = rect.anchoredPosition;
+                    continue;
+                }
                 var copy = (Component)Activator.CreateInstance(item.GetType());
                 go.Attach(copy);
                 if (item is Button b) ((Button)copy).onClick = b.onClick;
+                if (item is Dropdown d) ((Dropdown)copy).onValueChanged = d.onValueChanged;
                 if (item is Slider s) ((Slider)copy).onValueChanged = s.onValueChanged;
             }
             foreach (var child in original.transform.Children) Instantiate(child.gameObject, go.transform, false);
@@ -197,6 +203,27 @@ namespace UnityEngine.UI
         }
         public ButtonClickedEvent onClick = new();
     }
+    public class Dropdown : Selectable
+    {
+        public class OptionData(string text) { public string text = text; }
+        public class DropdownEvent
+        {
+            private event Action<int> Changed;
+            public void AddListener(UnityAction<int> a) => Changed += a.Invoke;
+            public void Invoke(int index) => Changed?.Invoke(index);
+        }
+        public DropdownEvent onValueChanged = new();
+        public GameObject m_Dropdown;
+        public Text captionText => transform.Find("Caption").GetComponent<Text>();
+        public RectTransform template => transform.Find("Template").GetComponent<RectTransform>();
+        public Text itemText => template.Find("Viewport/Content/Item/Label").GetComponent<Text>();
+        public List<OptionData> options = new();
+        public int value;
+        public void ClearOptions() { options.Clear(); value = 0; }
+        public void SetValueWithoutNotify(int index) { value = index; RefreshShownValue(); }
+        public void RefreshShownValue() => captionText.text = options[value].text;
+        public void Hide() => m_Dropdown = null;
+    }
     public class Slider : Selectable
     {
         public class SliderEvent
@@ -214,6 +241,7 @@ namespace UnityEngine.UI
     public class ScrollRect : Behaviour
     {
         public RectTransform content => (RectTransform)transform.Find("Viewport/Content");
+        public float scrollSensitivity = 1;
         public float verticalNormalizedPosition;
         public void StopMovement() { }
     }
@@ -247,6 +275,8 @@ internal class RewiredHelpers : UnityEngine.Object
 internal class Templates : UnityEngine.Object
 {
     public CanvasGroup graphicsSettingsCanvasGroup, options;
+    public Dropdown antialiasingDropdown;
+    public int GraphicsChanges;
     public Slider masterVolumeSlider;
     public Button vsyncButton, video, back;
     public int VideoClicks, BackClicks, VolumeEdits, VsyncEdits;
@@ -271,6 +301,17 @@ internal class Templates : UnityEngine.Object
         var content = graphics.Child("Scroll View", typeof(ScrollRect)).Child("Viewport")
             .Child("Content", typeof(VerticalLayoutGroup));
         content.Child("Monitor", typeof(Button));
+        antialiasingDropdown = content.Child("Antialiasing").Attach(new Dropdown());
+        antialiasingDropdown.gameObject.Child("Caption", typeof(Text));
+        var template = antialiasingDropdown.gameObject.Child("Template", typeof(ScrollRect));
+        template.transform.sizeDelta = new Vector2(-80, 150);
+        var optionsList = template.Child("Viewport").Child("Content");
+        optionsList.transform.sizeDelta = new Vector2(0, 28);
+        optionsList.transform.anchoredPosition = new Vector2(0, 24);
+        var option = optionsList.Child("Item");
+        option.transform.sizeDelta = new Vector2(0, 24);
+        option.Child("Label", typeof(Text));
+        antialiasingDropdown.onValueChanged.AddListener((Action<int>)(_ => GraphicsChanges++));
         vsyncButton = content.Child("VSync").Attach(new Button());
         vsyncButton.gameObject.Child("Text", typeof(Text), typeof(LocalizationUIText));
         vsyncButton.gameObject.Child("Value", typeof(Text), typeof(LocalizationTextToggle));
