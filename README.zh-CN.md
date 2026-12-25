@@ -8,7 +8,7 @@ Windows x64 桌面版 DEVOUR 的 BepInEx 6 IL2CPP 设置菜单插件。依赖 [D
 
 ## 玩家安装
 
-从 [GitHub Releases](https://github.com/CQMHV/DEVOUR-ModSettingsMenu/releases/latest) 下载 Windows x64 压缩包。[Nexus Mods](https://www.nexusmods.com/devour/mods/31) 目前提供旧版。
+从 [GitHub Releases](https://github.com/CQMHV/DEVOUR-ModSettingsMenu/releases/latest) 或 [Nexus Mods](https://www.nexusmods.com/devour/mods/31) 下载 Windows x64 压缩包。两个平台提供相同的手动安装包。
 
 首次使用模组时，先安装 [Windows x64 版 BepInEx 6 IL2CPP](https://builds.bepinex.dev/projects/bepinex_be)，启动游戏一次后退出。已安装加载器的玩家请先退出游戏。
 

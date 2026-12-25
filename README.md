@@ -10,7 +10,7 @@ Open **Options → Mod Settings** in the main menu or during a match. Participat
 
 ## Install
 
-Download the Windows x64 ZIP from [GitHub Releases](https://github.com/CQMHV/DEVOUR-ModSettingsMenu/releases/latest). [Nexus Mods](https://www.nexusmods.com/devour/mods/31) offers an older build. No compilation is required.
+Download the Windows x64 ZIP from [GitHub Releases](https://github.com/CQMHV/DEVOUR-ModSettingsMenu/releases/latest) or [Nexus Mods](https://www.nexusmods.com/devour/mods/31). Both sites offer the same manual installation package.
 
 Install [BepInEx 6 Unity IL2CPP for Windows x64](https://builds.bepinex.dev/projects/bepinex_be) separately. On first setup, start DEVOUR once and exit. Close the game before installing plugins.
 
